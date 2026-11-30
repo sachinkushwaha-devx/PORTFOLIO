@@ -173,7 +173,6 @@ function Intro({ pageRef }) {
     const headlineCaret = page?.querySelector('.preview__title-caret')
     const pageSubtitle = page?.querySelector('.preview__subtitle')
     const accentLine = page?.querySelector('.preview__accent-line')
-    const scrollCue = page?.querySelector('.preview__scroll')
     const metadata = page
       ? Array.from(page.querySelectorAll('.preview__footer > span'))
       : []
@@ -185,7 +184,6 @@ function Intro({ pageRef }) {
       headlineCaret,
       pageSubtitle,
       accentLine,
-      scrollCue,
       ...metadata,
     ].filter(Boolean)
 
@@ -233,7 +231,6 @@ function Intro({ pageRef }) {
         gsap.set(headlineCharacters, { autoAlpha: 0 })
         gsap.set(headlineCaret, { autoAlpha: 0, x: 0, y: 0 })
         gsap.set(pageSubtitle, { autoAlpha: 0, y: 12 })
-        gsap.set(scrollCue, { autoAlpha: 0, y: 8 })
         gsap.set(accentLine, {
           scaleX: 0,
           transformOrigin: '50% 50%',
@@ -396,11 +393,6 @@ function Intro({ pageRef }) {
               ease: 'power3.out',
             },
             pageStart + 0.2,
-          )
-          .to(
-            scrollCue,
-            { autoAlpha: 1, y: 0, duration: 0.16, ease: 'power3.out' },
-            pageStart + 0.28,
           )
           .to(
             accentLine,

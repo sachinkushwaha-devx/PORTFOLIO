@@ -1,5 +1,4 @@
 import { useLayoutEffect, useRef } from 'react'
-import { ArrowDown } from 'lucide-react'
 import { gsap } from 'gsap'
 import './Hero.css'
 
@@ -155,18 +154,6 @@ function Hero() {
           Sachin Kushwaha <span aria-hidden="true">—</span> Web Developer
         </p>
         <span className="preview__accent-line" aria-hidden="true" />
-        <a className="preview__scroll font-meta" href="#work">
-          <span className="preview__scroll-label">
-            <span>SCROLL TO EXPLORE</span>
-            <ArrowDown
-              aria-hidden="true"
-              className="preview__scroll-arrow"
-              size={14}
-              strokeWidth={1.5}
-            />
-          </span>
-          <span aria-hidden="true" className="preview__scroll-line" />
-        </a>
       </section>
 
       <footer className="preview__footer font-meta">
