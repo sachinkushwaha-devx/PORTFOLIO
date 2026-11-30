@@ -2,8 +2,119 @@ import { useLayoutEffect, useRef } from 'react'
 import { gsap } from 'gsap'
 import './Intro.css'
 
-const INTRO_MODE = 'every-load'
-const INTRO_SEEN_KEY = 'sachin-portfolio-intro-seen'
+const introSeenKey = 'portfolio-intro-seen'
+
+const hasSeenIntro = () => {
+  try {
+    return window.localStorage.getItem(introSeenKey) === 'true'
+  } catch (error) {
+    console.warn('Could not read the intro preference from local storage.', error)
+    return false
+  }
+}
+
+const rememberIntro = () => {
+  try {
+    window.localStorage.setItem(introSeenKey, 'true')
+  } catch (error) {
+    console.warn('Could not save the intro preference to local storage.', error)
+  }
+}
+
+const caretPosition = (character, heading, caret, atEnd = false) => {
+  const characterBounds = character.getBoundingClientRect()
+  const headingBounds = heading.getBoundingClientRect()
+  const caretHeight = Number.parseFloat(window.getComputedStyle(caret).height)
+
+  return {
+    x:
+      (atEnd ? characterBounds.right : characterBounds.left) -
+      headingBounds.left,
+    y:
+      characterBounds.top -
+      headingBounds.top +
+      (characterBounds.height - caretHeight) / 2,
+  }
+}
+
+const createHeadlineTimeline = ({
+  characters,
+  caret,
+  heading,
+  parts,
+  characterDelay,
+  partDuration,
+}) => {
+  const timeline = gsap.timeline()
+  const firstPosition = () =>
+    caretPosition(characters[0], heading, caret)
+
+  timeline.to(
+    parts,
+    {
+      clipPath: 'inset(0 0 0 0)',
+      y: 0,
+      duration: partDuration,
+      ease: 'power3.out',
+      stagger: 0.06,
+    },
+    0,
+  )
+  timeline.set(
+    caret,
+    {
+      autoAlpha: 1,
+      x: () => firstPosition().x,
+      y: () => firstPosition().y,
+    },
+    0,
+  )
+
+  characters.forEach((character, index) => {
+    const position = index * characterDelay
+    const lineChanged =
+      index > 0 &&
+      character.closest('.preview__title-line') !==
+        characters[index - 1].closest('.preview__title-line')
+
+    timeline.to(
+      character,
+      { autoAlpha: 1, duration: 0.008, ease: 'none' },
+      position,
+    )
+
+    if (lineChanged) {
+      timeline.set(
+        caret,
+        {
+          x: () => caretPosition(character, heading, caret).x,
+          y: () => caretPosition(character, heading, caret).y,
+        },
+        position,
+      )
+    }
+
+    timeline.to(
+      caret,
+      {
+        x: () => caretPosition(character, heading, caret, true).x,
+        y: () => caretPosition(character, heading, caret, true).y,
+        duration: characterDelay,
+        ease: 'none',
+      },
+      position,
+    )
+  })
+
+  timeline.to(
+    caret,
+    { autoAlpha: 0, duration: 0.12, ease: 'power1.out' },
+    characters.length * characterDelay,
+  )
+  timeline.set(caret, { clearProps: 'transform' })
+
+  return timeline
+}
 
 function Intro({ pageRef }) {
   const introRef = useRef(null)
@@ -29,17 +140,9 @@ function Intro({ pageRef }) {
     const motionPreference = window.matchMedia(
       '(prefers-reduced-motion: reduce)',
     )
-    let alreadySeen = false
 
-    if (INTRO_MODE === 'once-per-session') {
-      try {
-        alreadySeen = window.sessionStorage.getItem(INTRO_SEEN_KEY) === 'true'
-      } catch (error) {
-        console.warn('Could not read the intro session preference.', error)
-      }
-    }
-
-    const activatePage = () => {
+    const activatePage = (remember = true) => {
+      if (remember) rememberIntro()
       intro.setAttribute('aria-hidden', 'true')
       gsap.set(intro, { autoAlpha: 0, pointerEvents: 'none' })
 
@@ -49,19 +152,15 @@ function Intro({ pageRef }) {
 
       page?.removeAttribute('aria-hidden')
       if (page) page.inert = false
-
-      if (INTRO_MODE === 'once-per-session') {
-        try {
-          window.sessionStorage.setItem(INTRO_SEEN_KEY, 'true')
-        } catch (error) {
-          console.warn('Could not save the intro session preference.', error)
-        }
-      }
     }
 
-    if (motionPreference.matches || alreadySeen) {
-      gsap.set(intro, { autoAlpha: 0, pointerEvents: 'none' })
-      activatePage()
+    if (motionPreference.matches) {
+      activatePage(false)
+      return undefined
+    }
+
+    if (hasSeenIntro()) {
+      activatePage(false)
       return undefined
     }
 
@@ -71,38 +170,47 @@ function Intro({ pageRef }) {
     }
 
     const isMobile = window.matchMedia('(max-width: 40rem)').matches
-    const countDuration = isMobile ? 0.72 : 1.05
+    const countDuration = isMobile ? 0.2 : 0.35
     const collapseStart = 0.1 + countDuration + (isMobile ? 0.08 : 0.12)
-    const collapseDuration = isMobile ? 0.18 : 0.26
+    const collapseDuration = isMobile ? 0.12 : 0.16
     const nameStart = collapseStart + collapseDuration - 0.04
     const secondWordStart = nameStart + (isMobile ? 0.05 : 0.08)
-    const firstWordDuration = isMobile ? 0.32 : 0.42
-    const secondWordDuration = isMobile ? 0.34 : 0.44
+    const firstWordDuration = isMobile ? 0.18 : 0.26
+    const secondWordDuration = isMobile ? 0.2 : 0.28
     const nameRevealEnd = secondWordStart + secondWordDuration
-    const nameHold = 0.7
-    const nameExitDuration = isMobile ? 0.22 : 0.24
+    const nameHold = 0
+    const nameExitDuration = isMobile ? 0.12 : 0.14
     const panelStart = nameRevealEnd + nameHold + nameExitDuration
-    const panelDuration = isMobile ? 0.22 : 0.28
-    const panelStagger = isMobile ? 0.04 : 0.05
-    const pageStart = panelStart + (isMobile ? 0.05 : 0.07)
+    const panelDuration = isMobile ? 0.15 : 0.18
+    const panelStagger = isMobile ? 0.025 : 0.03
+    const pageStart = panelStart + (isMobile ? 0 : 0.02)
 
     const panels = Array.from(intro.querySelectorAll('.intro__panel'))
     const wordmark = page?.querySelector('.preview__wordmark')
     const status = page?.querySelector('.preview__menu-toggle')
-    const headlineLines = page
-      ? Array.from(page.querySelectorAll('.preview__title > span'))
+    const heading = page?.querySelector('#preview-title')
+    const headlineParts = page
+      ? Array.from(page.querySelectorAll('.preview__title-part'))
       : []
+    const headlineCharacters = page
+      ? Array.from(page.querySelectorAll('.preview__title-character'))
+      : []
+    const headlineCaret = page?.querySelector('.preview__title-caret')
     const pageSubtitle = page?.querySelector('.preview__subtitle')
     const accentLine = page?.querySelector('.preview__accent-line')
+    const scrollCue = page?.querySelector('.preview__scroll')
     const metadata = page
       ? Array.from(page.querySelectorAll('.preview__footer > span'))
       : []
     const homepageElements = [
       wordmark,
       status,
-      ...headlineLines,
+      ...headlineParts,
+      ...headlineCharacters,
+      headlineCaret,
       pageSubtitle,
       accentLine,
+      scrollCue,
       ...metadata,
     ].filter(Boolean)
 
@@ -143,11 +251,14 @@ function Intro({ pageRef }) {
 
         gsap.set(wordmark, { autoAlpha: 0, x: -32 })
         gsap.set(status, { autoAlpha: 0, x: 32 })
-        gsap.set(headlineLines, {
-          clipPath: 'inset(0 0 100% 0)',
-          y: 30,
+        gsap.set(headlineParts, {
+          clipPath: 'inset(0 100% 0 0)',
+          y: 18,
         })
+        gsap.set(headlineCharacters, { autoAlpha: 0 })
+        gsap.set(headlineCaret, { autoAlpha: 0, x: 0, y: 0 })
         gsap.set(pageSubtitle, { autoAlpha: 0, y: 12 })
+        gsap.set(scrollCue, { autoAlpha: 0, y: 8 })
         gsap.set(accentLine, {
           scaleX: 0,
           transformOrigin: '50% 50%',
@@ -280,25 +391,25 @@ function Intro({ pageRef }) {
             },
             panelStart,
           )
-          .to(
-            headlineLines,
-            {
-              clipPath: 'inset(0 0 0 0)',
-              y: 0,
-              duration: isMobile ? 0.24 : 0.3,
-              ease: 'power4.out',
-              stagger: isMobile ? 0.06 : 0.08,
-            },
+          .add(
+            createHeadlineTimeline({
+              characters: headlineCharacters,
+              caret: headlineCaret,
+              heading,
+              parts: headlineParts,
+              characterDelay: 0.008,
+              partDuration: isMobile ? 0.18 : 0.2,
+            }),
             pageStart,
           )
           .to(
             wordmark,
-            { autoAlpha: 1, x: 0, duration: 0.3, ease: 'power3.out' },
+            { autoAlpha: 1, x: 0, duration: 0.26, ease: 'power3.out' },
             pageStart + 0.04,
           )
           .to(
             status,
-            { autoAlpha: 1, x: 0, duration: 0.3, ease: 'power3.out' },
+            { autoAlpha: 1, x: 0, duration: 0.26, ease: 'power3.out' },
             pageStart + 0.1,
           )
           .to(
@@ -306,14 +417,19 @@ function Intro({ pageRef }) {
             {
               autoAlpha: 1,
               y: 0,
-              duration: isMobile ? 0.18 : 0.22,
+              duration: isMobile ? 0.16 : 0.18,
               ease: 'power3.out',
             },
             pageStart + 0.2,
           )
           .to(
+            scrollCue,
+            { autoAlpha: 1, y: 0, duration: 0.16, ease: 'power3.out' },
+            pageStart + 0.28,
+          )
+          .to(
             accentLine,
-            { scaleX: 1, duration: 0.28, ease: 'power3.out' },
+            { scaleX: 1, duration: 0.22, ease: 'power3.out' },
             pageStart + 0.2,
           )
           .to(
@@ -321,7 +437,7 @@ function Intro({ pageRef }) {
             {
               autoAlpha: 1,
               y: 0,
-              duration: isMobile ? 0.18 : 0.22,
+              duration: isMobile ? 0.16 : 0.18,
               stagger: 0.05,
               ease: 'power3.out',
             },
@@ -338,13 +454,57 @@ function Intro({ pageRef }) {
       return undefined
     }
 
+    let focusTimeline
+    const replayHeadlineOnFocus = () => {
+      if (
+        motionPreference.matches ||
+        focusTimeline?.isActive() ||
+        headlineCharacters.length === 0
+      ) {
+        return
+      }
+
+      focusTimeline?.kill()
+      gsap.set(headlineParts, {
+        clipPath: 'inset(0 100% 0 0)',
+        y: 0,
+      })
+      gsap.set(headlineCharacters, { autoAlpha: 0 })
+      gsap.set(headlineCaret, { autoAlpha: 0, x: 0, y: 0 })
+      focusTimeline = createHeadlineTimeline({
+        characters: headlineCharacters,
+        caret: headlineCaret,
+        heading,
+        parts: headlineParts,
+        characterDelay: 0.012,
+        partDuration: 0.28,
+      })
+    }
+
+    const handleHeadlineFocus = () => {
+      if (heading?.matches(':focus-visible')) replayHeadlineOnFocus()
+    }
+
+    heading?.addEventListener('focus', handleHeadlineFocus)
+
     const handleMotionChange = (event) => {
-      if (event.matches) timelineRef.current?.progress(1)
+      if (event.matches) {
+        timelineRef.current?.progress(1)
+        focusTimeline?.kill()
+        gsap.set(headlineParts, {
+          clipPath: 'inset(0 0 0 0)',
+          y: 0,
+        })
+        gsap.set(headlineCharacters, { autoAlpha: 1 })
+        gsap.set(headlineCaret, { autoAlpha: 0, x: 0, y: 0 })
+      }
     }
 
     motionPreference.addEventListener('change', handleMotionChange)
 
     return () => {
+      heading?.removeEventListener('focus', handleHeadlineFocus)
+      focusTimeline?.kill()
       motionPreference.removeEventListener('change', handleMotionChange)
       timelineRef.current = null
       context.revert()
@@ -369,10 +529,10 @@ function Intro({ pageRef }) {
     >
       <header className="intro__header" ref={headerRef}>
         <span className="intro__label font-meta">S / SACHIN KUSHWAHA</span>
-        <button className="intro__skip font-meta" onClick={skipIntro} type="button">
-          SKIP INTRO
-        </button>
       </header>
+      <button className="intro__skip font-meta" onClick={skipIntro} type="button">
+        SKIP INTRO
+      </button>
 
       <div className="intro__center">
         <svg

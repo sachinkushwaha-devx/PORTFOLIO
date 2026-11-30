@@ -1,37 +1,31 @@
 import { useRef } from 'react'
 import SiteNavigation from './components/layout/SiteNavigation.jsx'
+import SiteFooter from './components/layout/SiteFooter.jsx'
 import Intro from './components/motion/Intro.jsx'
-import Projects from './sections/Projects.jsx'
+import About from './sections/About/About.jsx'
+import Contact from './sections/Contact/Contact.jsx'
+import Hero from './sections/Hero/Hero.jsx'
+import Projects from './sections/Projects/Projects.jsx'
+import Skills from './sections/Skills/Skills.jsx'
 
 function App() {
   const previewRef = useRef(null)
 
   return (
     <>
-      <main
-        className="preview min-h-svh bg-bg-primary text-text-primary"
-        ref={previewRef}
-      >
-        <SiteNavigation pageRef={previewRef} />
-
-        <section className="preview__hero" aria-labelledby="preview-title">
-          <h1 className="preview__title font-display" id="preview-title">
-            <span>DESIGNING</span>
-            <span className="preview__title-second">DIGITAL EXPERIENCES.</span>
-          </h1>
-          <p className="preview__subtitle">
-            Sachin Kushwaha <span aria-hidden="true">—</span> Web Developer
-          </p>
-          <span className="preview__accent-line" aria-hidden="true" />
-        </section>
-
-        <footer className="preview__footer font-meta">
-          <span>DEORIA, INDIA</span>
-          <span>PORTFOLIO 2026</span>
-        </footer>
-
-        <Projects />
-      </main>
+      <div className="site-layout" ref={previewRef}>
+        <main className="preview min-h-svh bg-bg-primary text-text-primary" id="top">
+          <SiteNavigation pageRef={previewRef} />
+          <Hero />
+          <Projects />
+          <About />
+          <Skills />
+          <Contact />
+        </main>
+        <div className="site-footer-shell">
+          <SiteFooter />
+        </div>
+      </div>
       <Intro pageRef={previewRef} />
     </>
   )

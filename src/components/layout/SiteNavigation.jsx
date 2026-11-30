@@ -23,6 +23,7 @@ function SiteNavigation({ pageRef }) {
   const openRef = useRef(false)
   const closingRef = useRef(false)
   const closeMenuRef = useRef(null)
+  const destinationRef = useRef(null)
   const scrollStylesRef = useRef(null)
   const [isOpen, setIsOpen] = useState(false)
 
@@ -84,7 +85,7 @@ function SiteNavigation({ pageRef }) {
 
   const runInContext = (callback) => {
     const context = contextRef.current
-    if (context) context.add(callback)()
+    if (context) context.add(callback)
     else callback()
   }
 
@@ -113,7 +114,7 @@ function SiteNavigation({ pageRef }) {
 
     if (logoRef.current) logoRef.current.inert = unavailable
     for (const element of page.querySelectorAll(
-      '.preview__hero, .preview__footer',
+      '.preview > :not(.site-navigation), .site-footer-shell',
     )) {
       element.inert = unavailable
       if (unavailable) element.setAttribute('aria-hidden', 'true')
@@ -127,12 +128,28 @@ function SiteNavigation({ pageRef }) {
       clipPath: 'inset(0% 0% 100% 0%)',
       pointerEvents: 'none',
     })
+    gsap.set(overlayRef.current.querySelectorAll('.site-menu__title'), {
+      clearProps: 'transform,color',
+    })
+    gsap.set(overlayRef.current.querySelectorAll('.site-menu__arrow'), {
+      clearProps: 'transform',
+    })
     openRef.current = false
     closingRef.current = false
     setIsOpen(false)
     setPageUnavailable(false)
     restoreScroll()
-    toggleRef.current?.focus()
+
+    const destination = destinationRef.current
+    destinationRef.current = null
+    if (destination) {
+      if (window.location.hash !== destination) {
+        window.history.pushState(null, '', destination)
+      }
+      document.querySelector(destination)?.scrollIntoView()
+    }
+
+    toggleRef.current?.focus({ preventScroll: true })
   }
 
   const openMenu = () => {
@@ -260,28 +277,51 @@ function SiteNavigation({ pageRef }) {
     else openMenu()
   }
 
+  const handleItemClick = (event, href) => {
+    event.preventDefault()
+    destinationRef.current = href
+    closeMenu()
+  }
+
   const handleItemHover = (event, active) => {
-    if (closingRef.current) return
+    if (
+      (closingRef.current && active) ||
+      (event.type === 'pointerenter' && event.pointerType === 'touch')
+    ) {
+      return
+    }
 
     const link = event.currentTarget
+    if (event.type === 'focus' && !link.matches(':focus-visible')) return
+
     const title = link.querySelector('.site-menu__title')
     const arrow = link.querySelector('.site-menu__arrow')
-    const duration = window.matchMedia('(prefers-reduced-motion: reduce)')
-      .matches
-      ? 0
-      : 0.32
+    const reducedMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    ).matches
+
+    if (reducedMotion) {
+      gsap.set(title, {
+        x: 0,
+        color: active ? 'var(--accent)' : 'var(--text-primary)',
+      })
+      gsap.set(arrow, { x: 0, y: 0, rotation: 0 })
+      return
+    }
 
     runInContext(() => {
       gsap.to(title, {
-        x: active ? 10 : 0,
+        x: active ? -4 : 0,
         color: active ? 'var(--accent)' : 'var(--text-primary)',
-        duration,
+        duration: 0.32,
         ease: 'power3.out',
         overwrite: 'auto',
       })
       gsap.to(arrow, {
-        x: active ? 5 : 0,
-        duration,
+        x: active ? 4 : 0,
+        y: active ? -4 : 0,
+        rotation: active ? 12 : 0,
+        duration: 0.32,
         ease: 'power3.out',
         overwrite: 'auto',
       })
@@ -329,7 +369,7 @@ function SiteNavigation({ pageRef }) {
                 <a
                   className="site-menu__link"
                   href={destination.href}
-                  onClick={closeMenu}
+                  onClick={(event) => handleItemClick(event, destination.href)}
                   onFocus={(event) => handleItemHover(event, true)}
                   onBlur={(event) => handleItemHover(event, false)}
                   onPointerEnter={(event) => handleItemHover(event, true)}
@@ -357,7 +397,7 @@ function SiteNavigation({ pageRef }) {
         </nav>
 
         <footer className="site-menu__footer font-meta" ref={footerRef}>
-          DEORIA, INDIA
+          UTTAR PRADESH, INDIA
         </footer>
       </div>
     </div>

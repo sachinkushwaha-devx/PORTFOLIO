@@ -2,7 +2,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ArrowUpRight, X } from 'lucide-react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { projects } from '../data/projects.js'
+import BrandIcon from '../../components/common/BrandIcon.jsx'
+import { projects } from '../../data/projects.js'
 import './Projects.css'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -11,13 +12,18 @@ const prefersReducedMotion = () =>
   window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 const projectStack = (project) =>
-  project.technologies?.length
-    ? project.technologies.join(' / ')
-    : 'NOT PROVIDED'
+  project.technologies.map(({ name }) => name).join(' / ')
 
 function ProjectRow({ project, activeProject, motionContext, onOpen }) {
   const animateRow = (event, active) => {
-    if (prefersReducedMotion()) return
+    if (
+      prefersReducedMotion() ||
+      (event.type.startsWith('pointer') && event.pointerType === 'touch') ||
+      (event.type === 'focus' &&
+        !event.currentTarget.matches(':focus-visible'))
+    ) {
+      return
+    }
 
     const row = event.currentTarget
     const title = row.querySelector('.project-row__title')
@@ -25,13 +31,15 @@ function ProjectRow({ project, activeProject, motionContext, onOpen }) {
 
     motionContext.current?.add(() => {
       gsap.to(title, {
-        x: active ? 8 : 0,
+        x: active ? -4 : 0,
         duration: 0.3,
         ease: 'power3.out',
         overwrite: 'auto',
       })
       gsap.to(arrow, {
-        x: active ? 6 : 0,
+        x: active ? 4 : 0,
+        y: active ? -4 : 0,
+        rotation: active ? 12 : 0,
         duration: 0.3,
         ease: 'power3.out',
         overwrite: 'auto',
@@ -133,6 +141,16 @@ function ProjectDetail({
           </h2>
           <p className="project-detail__description">{project.description}</p>
 
+          <a
+            className="project-detail__demo font-meta"
+            href={project.liveUrl}
+            rel="noreferrer"
+            target="_blank"
+          >
+            <span>VIEW LIVE PROJECT</span>
+            <ArrowUpRight aria-hidden="true" size={18} strokeWidth={1.5} />
+          </a>
+
           <dl className="project-detail__facts">
             <div>
               <dt className="font-meta">CATEGORY</dt>
@@ -140,23 +158,37 @@ function ProjectDetail({
             </div>
             <div>
               <dt className="font-meta">TECH STACK</dt>
-              <dd>
-                {project.technologies?.length
-                  ? project.technologies.join(' / ')
-                  : 'Not provided'}
+              <dd className="project-detail__stack">
+                <div className="project-detail__technologies">
+                  {project.technologies.map((technology) => (
+                    <span
+                      className="project-detail__technology"
+                      key={technology.name}
+                    >
+                      <BrandIcon icon={technology.icon} />
+                      <span>{technology.name}</span>
+                    </span>
+                  ))}
+                </div>
+                <div className="project-detail__deployment">
+                  <span className="project-detail__deployment-label font-meta">
+                    DEPLOYMENT
+                  </span>
+                  <div className="project-detail__deployment-list">
+                    {project.deployments.map((deployment) => (
+                      <span
+                        className="project-detail__deployment-item"
+                        key={deployment.name}
+                      >
+                        <BrandIcon icon={deployment.icon} />
+                        <span>{deployment.name}</span>
+                      </span>
+                    ))}
+                  </div>
+                </div>
               </dd>
             </div>
           </dl>
-
-          <a
-            className="project-detail__demo font-meta"
-            href={project.liveUrl}
-            rel="noreferrer"
-            target="_blank"
-          >
-            <span>LIVE DEMO</span>
-            <ArrowUpRight aria-hidden="true" size={20} strokeWidth={1.5} />
-          </a>
         </div>
       </section>
     </div>
@@ -222,6 +254,9 @@ function Projects() {
       html: document.documentElement.style.overflow,
       body: document.body.style.overflow,
     }
+    const footerShell = sectionRef.current.closest('.site-layout')?.querySelector(
+      '.site-footer-shell',
+    )
     const backgroundElements = [
       ...Array.from(sectionRef.current.parentElement.children).filter(
         (element) => element !== sectionRef.current,
@@ -229,6 +264,7 @@ function Projects() {
       ...Array.from(sectionRef.current.children).filter(
         (element) => element !== layer,
       ),
+      ...(footerShell ? [footerShell] : []),
     ]
     const background = backgroundElements.map((element) => ({
       element,

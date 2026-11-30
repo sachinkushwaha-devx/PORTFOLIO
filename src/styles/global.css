@@ -1,0 +1,55 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  background: var(--bg-primary);
+}
+
+body {
+  min-width: 320px;
+  min-height: 100svh;
+  margin: 0;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-size: var(--type-body);
+  line-height: 1.5;
+}
+
+#root {
+  min-height: 100svh;
+}
+
+.preview {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: 100svh;
+  padding: clamp(1.25rem, 3.4vw, 3.25rem) var(--page-gutter)
+    clamp(1.25rem, 2.5vw, 2.5rem);
+}
+
+::selection {
+  color: var(--bg-primary);
+  background: var(--accent);
+}
+
+:where(a, button, input, textarea, select, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+:where(a, button) {
+  color: inherit;
+  transition:
+    color var(--duration-fast) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard);
+}
+
+@media (max-width: 40rem) {
+  .preview {
+    padding-inline: var(--space-6);
+  }
+}
