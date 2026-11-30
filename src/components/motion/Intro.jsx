@@ -2,25 +2,6 @@ import { useLayoutEffect, useRef } from 'react'
 import { gsap } from 'gsap'
 import './Intro.css'
 
-const introSeenKey = 'portfolio-intro-seen'
-
-const hasSeenIntro = () => {
-  try {
-    return window.localStorage.getItem(introSeenKey) === 'true'
-  } catch (error) {
-    console.warn('Could not read the intro preference from local storage.', error)
-    return false
-  }
-}
-
-const rememberIntro = () => {
-  try {
-    window.localStorage.setItem(introSeenKey, 'true')
-  } catch (error) {
-    console.warn('Could not save the intro preference to local storage.', error)
-  }
-}
-
 const caretPosition = (character, heading, caret, atEnd = false) => {
   const characterBounds = character.getBoundingClientRect()
   const headingBounds = heading.getBoundingClientRect()
@@ -141,8 +122,7 @@ function Intro({ pageRef }) {
       '(prefers-reduced-motion: reduce)',
     )
 
-    const activatePage = (remember = true) => {
-      if (remember) rememberIntro()
+    const activatePage = () => {
       intro.setAttribute('aria-hidden', 'true')
       gsap.set(intro, { autoAlpha: 0, pointerEvents: 'none' })
 
@@ -155,12 +135,7 @@ function Intro({ pageRef }) {
     }
 
     if (motionPreference.matches) {
-      activatePage(false)
-      return undefined
-    }
-
-    if (hasSeenIntro()) {
-      activatePage(false)
+      activatePage()
       return undefined
     }
 
@@ -170,20 +145,20 @@ function Intro({ pageRef }) {
     }
 
     const isMobile = window.matchMedia('(max-width: 40rem)').matches
-    const countDuration = isMobile ? 0.2 : 0.35
+    const countDuration = isMobile ? 0.72 : 1.05
     const collapseStart = 0.1 + countDuration + (isMobile ? 0.08 : 0.12)
-    const collapseDuration = isMobile ? 0.12 : 0.16
+    const collapseDuration = isMobile ? 0.18 : 0.26
     const nameStart = collapseStart + collapseDuration - 0.04
     const secondWordStart = nameStart + (isMobile ? 0.05 : 0.08)
-    const firstWordDuration = isMobile ? 0.18 : 0.26
-    const secondWordDuration = isMobile ? 0.2 : 0.28
+    const firstWordDuration = isMobile ? 0.32 : 0.42
+    const secondWordDuration = isMobile ? 0.34 : 0.44
     const nameRevealEnd = secondWordStart + secondWordDuration
-    const nameHold = 0
-    const nameExitDuration = isMobile ? 0.12 : 0.14
+    const nameHold = 0.7
+    const nameExitDuration = isMobile ? 0.22 : 0.24
     const panelStart = nameRevealEnd + nameHold + nameExitDuration
-    const panelDuration = isMobile ? 0.15 : 0.18
-    const panelStagger = isMobile ? 0.025 : 0.03
-    const pageStart = panelStart + (isMobile ? 0 : 0.02)
+    const panelDuration = isMobile ? 0.22 : 0.28
+    const panelStagger = isMobile ? 0.04 : 0.05
+    const pageStart = panelStart + (isMobile ? 0.05 : 0.07)
 
     const panels = Array.from(intro.querySelectorAll('.intro__panel'))
     const wordmark = page?.querySelector('.preview__wordmark')
@@ -529,10 +504,10 @@ function Intro({ pageRef }) {
     >
       <header className="intro__header" ref={headerRef}>
         <span className="intro__label font-meta">S / SACHIN KUSHWAHA</span>
+        <button className="intro__skip font-meta" onClick={skipIntro} type="button">
+          SKIP INTRO
+        </button>
       </header>
-      <button className="intro__skip font-meta" onClick={skipIntro} type="button">
-        SKIP INTRO
-      </button>
 
       <div className="intro__center">
         <svg
