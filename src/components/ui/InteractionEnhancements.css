@@ -43,6 +43,7 @@
 }
 
 .scroll-progress {
+  display: none;
   position: fixed;
   z-index: 20;
   top: 50%;
@@ -54,6 +55,12 @@
   border-radius: 999px;
   background: rgb(255 255 255 / 12%);
   pointer-events: none;
+}
+
+@media (min-width: 64rem) and (hover: hover) and (pointer: fine) {
+  .scroll-progress {
+    display: block;
+  }
 }
 
 .scroll-progress__thumb {

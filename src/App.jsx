@@ -7,7 +7,6 @@ import SiteNavigation from './components/layout/SiteNavigation.jsx'
 import SiteFooter from './components/layout/SiteFooter.jsx'
 import Intro from './components/motion/Intro.jsx'
 import InteractionEnhancements from './components/ui/InteractionEnhancements.jsx'
-import OrganicBackdrop from './components/ui/OrganicBackdrop.jsx'
 import About from './sections/About/About.jsx'
 import Contact from './sections/Contact/Contact.jsx'
 import Hero from './sections/Hero/Hero.jsx'
@@ -68,7 +67,6 @@ function App() {
 
   return (
     <>
-      <OrganicBackdrop />
       <div className="site-layout" ref={previewRef}>
         <main className="preview min-h-svh bg-transparent text-text-primary" id="top">
           <SiteNavigation lenisRef={lenisRef} pageRef={previewRef} />
