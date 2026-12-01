@@ -1,8 +1,8 @@
 import { useLayoutEffect, useRef } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import portfolioWordmark from '../../assets/images/a_transparent_background_png_style_graphic_composi.png'
-import animePortrait from '../../assets/images/Neon Ribbon Anime Portrait.png'
+import portfolioWordmark from '../../assets/images/a_transparent_background_png_style_graphic_composi.webp'
+import animePortrait from '../../assets/images/Neon Ribbon Anime Portrait.webp'
 import './Hero.css'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -14,6 +14,7 @@ function Hero() {
     const hero = heroRef.current
     if (!hero) return undefined
 
+    const identity = hero.querySelector('.preview__identity')
     const wordmark = hero.querySelector('.preview__visual-wordmark-layer')
     const character = hero.querySelector('.preview__visual-character-layer')
     const glow = hero.querySelector('.preview__visual-glow')
@@ -36,6 +37,16 @@ function Hero() {
             invalidateOnRefresh: true,
           },
         })
+        .to(
+          identity,
+          {
+            x: () => (mobile() ? -8 : compact() ? -20 : -36),
+            autoAlpha: 0,
+            duration: 1,
+            ease: 'none',
+          },
+          0,
+        )
         .to(
           wordmark,
           {
@@ -72,18 +83,24 @@ function Hero() {
 
   return (
     <section
-      aria-label="Portfolio artwork"
+      aria-labelledby="hero-name"
       className="preview__hero"
       ref={heroRef}
     >
-      <div className="preview__visual">
-        <span
-          className="preview__visual-glow"
-          aria-hidden="true"
-        />
-        <div className="preview__visual-wordmark-layer">
+      <div className="preview__identity">
+        <h1 className="preview__name font-display" id="hero-name">
+          <span>Sachin</span>
+          <span>Kushwaha</span>
+        </h1>
+        <p className="preview__role font-meta">
+          SOFTWARE ENGINEER · DESIGNER
+        </p>
+      </div>
+      <div className="preview__visual" aria-label="Sachin Kushwaha portfolio artwork">
+        <span className="preview__visual-glow" aria-hidden="true" />
+        <div className="preview__visual-wordmark-layer" aria-hidden="true">
           <img
-            alt="Portfolio wordmark with technology stack icons"
+            alt=""
             className="preview__visual-wordmark"
             src={portfolioWordmark}
           />

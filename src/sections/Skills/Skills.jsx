@@ -32,6 +32,8 @@ function Skills() {
 
     motion.add('(prefers-reduced-motion: no-preference)', () => {
       const heading = section.querySelector('.skills__title')
+      const eyebrow = section.querySelector('.skills__eyebrow')
+      const supporting = section.querySelector('.skills__supporting')
       const groups = gsap.utils.toArray('.skills__group', section)
       const technologies = gsap.utils.toArray(
         '.skills__technology',
@@ -42,6 +44,17 @@ function Skills() {
         section,
       )
 
+      gsap.to(section.querySelector('.skills__header'), {
+        y: -10,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: heading,
+          start: 'top bottom',
+          end: 'bottom top',
+          scrub: 0.6,
+        },
+      })
+
       gsap
         .timeline({
           scrollTrigger: {
@@ -51,23 +64,54 @@ function Skills() {
           },
         })
         .fromTo(
+          eyebrow,
+          { autoAlpha: 0.4, y: 8, filter: 'blur(3px)' },
+          {
+            immediateRender: false,
+            autoAlpha: 1,
+            y: 0,
+            filter: 'blur(0px)',
+            duration: 0.42,
+            ease: 'power3.out',
+          },
+        )
+        .fromTo(
           heading,
-          { clipPath: 'inset(0% 0% 100% 0%)', y: 20 },
+          {
+            clipPath: 'inset(0% 0% 100% 0%)',
+            y: 20,
+            filter: 'blur(4px)',
+          },
           {
             immediateRender: false,
             clipPath: 'inset(0% 0% 0% 0%)',
             y: 0,
+            filter: 'blur(0px)',
             duration: 0.7,
             ease: 'power3.out',
           },
         )
         .fromTo(
-          groups,
-          { autoAlpha: 0, y: 18 },
+          supporting,
+          { autoAlpha: 0.4, y: 10, filter: 'blur(3px)' },
           {
             immediateRender: false,
             autoAlpha: 1,
             y: 0,
+            filter: 'blur(0px)',
+            duration: 0.48,
+            ease: 'power3.out',
+          },
+          0.16,
+        )
+        .fromTo(
+          groups,
+          { autoAlpha: 0, y: 18, filter: 'blur(3px)' },
+          {
+            immediateRender: false,
+            autoAlpha: 1,
+            y: 0,
+            filter: 'blur(0px)',
             duration: 0.55,
             stagger: 0.09,
             ease: 'power3.out',
@@ -76,11 +120,12 @@ function Skills() {
         )
         .fromTo(
           technologies,
-          { autoAlpha: 0, y: 12 },
+          { autoAlpha: 0, y: 12, filter: 'blur(2px)' },
           {
             immediateRender: false,
             autoAlpha: 1,
             y: 0,
+            filter: 'blur(0px)',
             duration: 0.42,
             stagger: 0.035,
             ease: 'power3.out',

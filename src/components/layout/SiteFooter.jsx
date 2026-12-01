@@ -23,15 +23,29 @@ function SiteFooter({ lenisRef }) {
     const motion = gsap.matchMedia()
 
     motion.add('(prefers-reduced-motion: no-preference)', () => {
+      const identity = footer.querySelector('.site-footer__identity')
+      const eyebrows = gsap.utils.toArray('.site-footer__eyebrow', footer)
       const name = footer.querySelector('.site-footer__name')
       const tagline = gsap.utils.toArray(
         '.site-footer__tagline-word',
         footer,
       )
+      const supporting = footer.querySelector('.site-footer__supporting')
       const rule = footer.querySelector('.site-footer__signature-rule')
       const links = gsap.utils.toArray('.site-footer__nav-link', footer)
       const socials = gsap.utils.toArray('.site-footer__social-link', footer)
       const bottom = footer.querySelector('.site-footer__bottom')
+
+      gsap.to(identity, {
+        y: -10,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: name,
+          start: 'top bottom',
+          end: 'bottom top',
+          scrub: 0.6,
+        },
+      })
 
       gsap
         .timeline({
@@ -42,28 +56,59 @@ function SiteFooter({ lenisRef }) {
           },
         })
         .fromTo(
-          name,
-          { autoAlpha: 0, y: 18 },
+          eyebrows,
+          { autoAlpha: 0.4, y: 8, filter: 'blur(3px)' },
           {
             immediateRender: false,
             autoAlpha: 1,
             y: 0,
-            duration: 0.56,
+            filter: 'blur(0px)',
+            duration: 0.42,
+            stagger: 0.1,
             ease: 'power3.out',
           },
         )
         .fromTo(
+          name,
+          { autoAlpha: 0, y: 18, filter: 'blur(4px)' },
+          {
+            immediateRender: false,
+            autoAlpha: 1,
+            y: 0,
+            filter: 'blur(0px)',
+            duration: 0.56,
+            ease: 'power3.out',
+            clearProps: 'transform,filter',
+          },
+          0.12,
+        )
+        .fromTo(
           tagline,
-          { autoAlpha: 0, yPercent: 105 },
+          { autoAlpha: 0, yPercent: 105, filter: 'blur(3px)' },
           {
             immediateRender: false,
             autoAlpha: 1,
             yPercent: 0,
+            filter: 'blur(0px)',
             duration: 0.48,
             stagger: 0.07,
             ease: 'power3.out',
+            clearProps: 'transform,filter',
           },
-          0.12,
+          0.2,
+        )
+        .fromTo(
+          supporting,
+          { autoAlpha: 0.4, y: 10, filter: 'blur(3px)' },
+          {
+            immediateRender: false,
+            autoAlpha: 1,
+            y: 0,
+            filter: 'blur(0px)',
+            duration: 0.48,
+            ease: 'power3.out',
+          },
+          0.35,
         )
         .fromTo(
           rule,

@@ -1,17 +1,47 @@
 .preview__hero {
   display: grid;
-  place-items: center;
+  grid-template-columns: minmax(16rem, 0.38fr) minmax(0, 0.62fr);
+  align-items: center;
   width: min(100%, var(--container-wide));
   min-height: min(78svh, 56rem);
   margin-inline: auto;
-  padding-block: clamp(1.5rem, 3vh, 2.5rem);
+  padding: clamp(2.25rem, 5vh, 3.5rem) 0 clamp(1.5rem, 3vh, 2.5rem);
+}
+
+.preview__identity {
+  position: relative;
+  z-index: 3;
+  align-self: center;
+  will-change: transform, opacity;
+}
+
+.preview__name {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  font-size: clamp(4.25rem, 6.7vw, 8.5rem);
+  font-weight: 500;
+  line-height: 0.82;
+  letter-spacing: -0.075em;
+}
+
+.preview__name span {
+  display: block;
+}
+
+.preview__role {
+  margin: clamp(1.5rem, 3vh, 2.25rem) 0 0;
+  color: var(--text-secondary);
+  font-size: var(--type-meta);
+  letter-spacing: 0.08em;
 }
 
 .preview__visual {
   position: relative;
   isolation: isolate;
-  width: min(100%, 86rem);
-  aspect-ratio: 1.72;
+  width: 108%;
+  max-width: 68rem;
+  aspect-ratio: 1.55;
   margin-inline: auto;
   overflow: hidden;
 }
@@ -40,15 +70,15 @@
 
 .preview__visual-wordmark-layer {
   z-index: 1;
-  inset: 0;
+  inset: 2% 0 4%;
   width: 100%;
 }
 
 .preview__visual-character-layer {
   z-index: 2;
-  right: 9%;
+  right: 4%;
   bottom: 0;
-  width: 55%;
+  width: 60%;
 }
 
 .preview__visual-wordmark,
@@ -65,20 +95,51 @@
 
 @media (max-width: 64rem) {
   .preview__hero {
+    grid-template-columns: minmax(13rem, 0.34fr) minmax(0, 0.66fr);
     min-height: unset;
-    padding-block: clamp(1.5rem, 3vh, 2.5rem);
+    padding: clamp(2rem, 4vh, 3rem) 0 clamp(1.5rem, 3vh, 2.5rem);
+  }
+
+  .preview__name {
+    font-size: clamp(3.8rem, 8vw, 6.5rem);
   }
 
   .preview__visual {
-    width: min(100%, 56rem);
-    aspect-ratio: 1.5;
+    width: 100%;
+    aspect-ratio: 1.05;
   }
 }
 
 @media (max-width: 40rem) {
+  .preview__hero {
+    grid-template-columns: 1fr;
+    align-content: center;
+    padding-top: clamp(1.75rem, 4vh, 2.5rem);
+  }
+
+  .preview__identity {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .preview__name {
+    font-size: clamp(3.25rem, 17vw, 5.25rem);
+  }
+
+  .preview__role {
+    margin-top: 1rem;
+  }
+
   .preview__visual {
+    width: 100%;
     min-height: 16rem;
-    aspect-ratio: 1.05;
+    aspect-ratio: 1.15;
+    margin-top: -1rem;
   }
 
   .preview__visual-character-layer {

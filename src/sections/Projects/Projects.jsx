@@ -212,6 +212,7 @@ function Projects() {
     motionContext.current = hoverContext
 
     media.add('(prefers-reduced-motion: no-preference)', () => {
+      const eyebrow = sectionRef.current.querySelector('.projects__eyebrow')
       const heading = sectionRef.current.querySelector('.projects__title')
       const headingLines = gsap.utils.toArray(
         '.motion-text-inner',
@@ -222,6 +223,17 @@ function Projects() {
         sectionRef.current,
       )
 
+      gsap.to(heading, {
+        y: -10,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: heading,
+          start: 'top bottom',
+          end: 'bottom top',
+          scrub: 0.6,
+        },
+      })
+
       gsap
         .timeline({
           scrollTrigger: {
@@ -231,17 +243,31 @@ function Projects() {
           },
         })
         .fromTo(
+          eyebrow,
+          { autoAlpha: 0.4, y: 8, filter: 'blur(3px)' },
+          {
+            immediateRender: false,
+            autoAlpha: 1,
+            y: 0,
+            filter: 'blur(0px)',
+            duration: 0.42,
+            ease: 'power3.out',
+          },
+        )
+        .fromTo(
           headingLines,
-          { yPercent: 115, autoAlpha: 0.35 },
+          { yPercent: 115, autoAlpha: 0.35, filter: 'blur(5px)' },
           {
             immediateRender: false,
             yPercent: 0,
             autoAlpha: 1,
+            filter: 'blur(0px)',
             duration: 0.72,
             stagger: 0.17,
             ease: 'power3.out',
-            clearProps: 'transform',
+            clearProps: 'transform,filter',
           },
+          0.12,
         )
 
       gsap
@@ -257,15 +283,17 @@ function Projects() {
           {
             x: (index) => (index === 0 ? -52 : 52),
             autoAlpha: 0.3,
+            filter: 'blur(2px)',
           },
           {
             immediateRender: false,
             x: 0,
             autoAlpha: 1,
+            filter: 'blur(0px)',
             duration: 0.68,
             stagger: 0.22,
             ease: 'power3.out',
-            clearProps: 'transform',
+            clearProps: 'transform,filter',
           },
         )
     })

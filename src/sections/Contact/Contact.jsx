@@ -32,15 +32,31 @@ function Contact() {
     motion.add(
       '(prefers-reduced-motion: no-preference)',
       () => {
+        const eyebrow = section.querySelector('.contact__eyebrow')
         const headingLines = gsap.utils.toArray(
           '.contact__headline-line-inner',
           section,
         )
         const supporting = section.querySelector('.contact__supporting')
+        const actionLabels = gsap.utils.toArray(
+          '.contact__action-label',
+          section,
+        )
         const cta = section.querySelector('.contact__cta')
         const emailRow = emailRowRef.current
         const socials = gsap.utils.toArray('.contact__social-link', section)
         const signature = section.querySelector('.contact__signature')
+
+        gsap.to(section.querySelector('.contact__header'), {
+          y: -10,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: section.querySelector('.contact__title'),
+            start: 'top bottom',
+            end: 'bottom top',
+            scrub: 0.6,
+          },
+        })
 
         gsap
           .timeline({
@@ -51,30 +67,45 @@ function Contact() {
             },
           })
           .fromTo(
-            headingLines,
-            { autoAlpha: 0.35, yPercent: 115 },
-            {
-              immediateRender: false,
-              autoAlpha: 1,
-              yPercent: 0,
-              duration: 0.68,
-              stagger: 0.18,
-              ease: 'power3.out',
-              clearProps: 'transform',
-            },
-          )
-          .fromTo(
-            supporting,
-            { autoAlpha: 0.35, y: 18 },
+            eyebrow,
+            { autoAlpha: 0.4, y: 8, filter: 'blur(3px)' },
             {
               immediateRender: false,
               autoAlpha: 1,
               y: 0,
+              filter: 'blur(0px)',
+              duration: 0.42,
+              ease: 'power3.out',
+            },
+          )
+          .fromTo(
+            headingLines,
+            { autoAlpha: 0.35, yPercent: 115, filter: 'blur(5px)' },
+            {
+              immediateRender: false,
+              autoAlpha: 1,
+              yPercent: 0,
+              filter: 'blur(0px)',
+              duration: 0.68,
+              stagger: 0.18,
+              ease: 'power3.out',
+              clearProps: 'transform,filter',
+            },
+            0.12,
+          )
+          .fromTo(
+            supporting,
+            { autoAlpha: 0.35, y: 18, filter: 'blur(3px)' },
+            {
+              immediateRender: false,
+              autoAlpha: 1,
+              y: 0,
+              filter: 'blur(0px)',
               duration: 0.55,
               ease: 'power3.out',
-              clearProps: 'transform',
+              clearProps: 'transform,filter',
             },
-            0.5,
+            0.55,
           )
 
         gsap
@@ -85,6 +116,20 @@ function Contact() {
               once: true,
             },
           })
+          .fromTo(
+            actionLabels,
+            { autoAlpha: 0.4, y: 8, filter: 'blur(3px)' },
+            {
+              immediateRender: false,
+              autoAlpha: 1,
+              y: 0,
+              filter: 'blur(0px)',
+              duration: 0.42,
+              stagger: 0.08,
+              ease: 'power3.out',
+              clearProps: 'transform,filter',
+            },
+          )
           .fromTo(
             cta,
             { autoAlpha: 0.35, y: 22 },
@@ -121,15 +166,16 @@ function Contact() {
           })
           .fromTo(
             socials,
-            { autoAlpha: 0.35, y: 18 },
+            { autoAlpha: 0.35, y: 18, filter: 'blur(3px)' },
             {
               immediateRender: false,
               autoAlpha: 1,
               y: 0,
+              filter: 'blur(0px)',
               duration: 0.56,
               stagger: 0.12,
               ease: 'power3.out',
-              clearProps: 'transform',
+              clearProps: 'transform,filter',
             },
           )
           .fromTo(
@@ -315,7 +361,7 @@ function Contact() {
       ? 'EMAIL COPIED'
       : copyState === 'error'
         ? 'COPY FAILED · SELECT EMAIL MANUALLY'
-        : 'CLICK TO COPY'
+        : ''
 
   return (
     <section
@@ -370,7 +416,6 @@ function Contact() {
         </div>
 
         <div className="contact__email-detail">
-          <p className="contact__action-label font-meta">OR WRITE DIRECTLY</p>
           <div className="contact__email-row" ref={emailRowRef}>
             <a
               aria-label={`Email ${CONTACT_EMAIL}`}
@@ -399,14 +444,16 @@ function Contact() {
               />
             </button>
           </div>
-          <span
-            aria-live="polite"
-            className={`contact__copy-feedback contact__copy-feedback--${copyState}`}
-            ref={copyStatusRef}
-            role="status"
-          >
-            {copyFeedback}
-          </span>
+          {copyFeedback && (
+            <span
+              aria-live="polite"
+              className={`contact__copy-feedback contact__copy-feedback--${copyState}`}
+              ref={copyStatusRef}
+              role="status"
+            >
+              {copyFeedback}
+            </span>
+          )}
         </div>
       </div>
 

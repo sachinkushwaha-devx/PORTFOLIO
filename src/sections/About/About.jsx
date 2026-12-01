@@ -11,6 +11,7 @@ function About() {
     const media = gsap.matchMedia()
 
     media.add('(prefers-reduced-motion: no-preference)', () => {
+      const eyebrow = section.querySelector('.about__eyebrow')
       const heading = section.querySelector('.about__title')
       const headingWords = gsap.utils.toArray(
         '.motion-text-inner',
@@ -24,6 +25,17 @@ function About() {
       )
       const accent = section.querySelector('.about__accent-line')
 
+      gsap.to(heading, {
+        y: -10,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: heading,
+          start: 'top bottom',
+          end: 'bottom top',
+          scrub: 0.6,
+        },
+      })
+
       gsap
         .timeline({
           scrollTrigger: {
@@ -33,17 +45,31 @@ function About() {
           },
         })
         .fromTo(
+          eyebrow,
+          { autoAlpha: 0.4, y: 8, filter: 'blur(3px)' },
+          {
+            immediateRender: false,
+            autoAlpha: 1,
+            y: 0,
+            filter: 'blur(0px)',
+            duration: 0.42,
+            ease: 'power3.out',
+          },
+        )
+        .fromTo(
           headingWords,
-          { yPercent: 115, autoAlpha: 0.35 },
+          { yPercent: 115, autoAlpha: 0.35, filter: 'blur(5px)' },
           {
             immediateRender: false,
             yPercent: 0,
             autoAlpha: 1,
+            filter: 'blur(0px)',
             duration: 0.66,
             stagger: 0.15,
             ease: 'power3.out',
-            clearProps: 'transform',
+            clearProps: 'transform,filter',
           },
+          0.12,
         )
         .fromTo(
           monogram,
@@ -81,15 +107,16 @@ function About() {
         })
         .fromTo(
           paragraphs,
-          { autoAlpha: 0.35, y: 24 },
+          { autoAlpha: 0.35, y: 24, filter: 'blur(4px)' },
           {
             immediateRender: false,
             autoAlpha: 1,
             y: 0,
+            filter: 'blur(0px)',
             duration: 0.62,
             stagger: 0.18,
             ease: 'power3.out',
-            clearProps: 'transform',
+            clearProps: 'transform,filter',
           },
         )
 
@@ -103,15 +130,16 @@ function About() {
         })
         .fromTo(
           details,
-          { autoAlpha: 0.35, y: 18 },
+          { autoAlpha: 0.35, y: 18, filter: 'blur(3px)' },
           {
             immediateRender: false,
             autoAlpha: 1,
             y: 0,
+            filter: 'blur(0px)',
             duration: 0.52,
             stagger: 0.14,
             ease: 'power3.out',
-            clearProps: 'transform',
+            clearProps: 'transform,filter',
           },
         )
     })
