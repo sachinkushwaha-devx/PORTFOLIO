@@ -2,101 +2,6 @@ import { useLayoutEffect, useRef } from 'react'
 import { gsap } from 'gsap'
 import './Intro.css'
 
-const caretPosition = (character, heading, caret, atEnd = false) => {
-  const characterBounds = character.getBoundingClientRect()
-  const headingBounds = heading.getBoundingClientRect()
-  const caretHeight = Number.parseFloat(window.getComputedStyle(caret).height)
-
-  return {
-    x:
-      (atEnd ? characterBounds.right : characterBounds.left) -
-      headingBounds.left,
-    y:
-      characterBounds.top -
-      headingBounds.top +
-      (characterBounds.height - caretHeight) / 2,
-  }
-}
-
-const createHeadlineTimeline = ({
-  characters,
-  caret,
-  heading,
-  parts,
-  characterDelay,
-  partDuration,
-}) => {
-  const timeline = gsap.timeline()
-  const firstPosition = () =>
-    caretPosition(characters[0], heading, caret)
-
-  timeline.to(
-    parts,
-    {
-      clipPath: 'inset(0 0 0 0)',
-      y: 0,
-      duration: partDuration,
-      ease: 'power3.out',
-      stagger: 0.06,
-    },
-    0,
-  )
-  timeline.set(
-    caret,
-    {
-      autoAlpha: 1,
-      x: () => firstPosition().x,
-      y: () => firstPosition().y,
-    },
-    0,
-  )
-
-  characters.forEach((character, index) => {
-    const position = index * characterDelay
-    const lineChanged =
-      index > 0 &&
-      character.closest('.preview__title-line') !==
-        characters[index - 1].closest('.preview__title-line')
-
-    timeline.to(
-      character,
-      { autoAlpha: 1, duration: 0.008, ease: 'none' },
-      position,
-    )
-
-    if (lineChanged) {
-      timeline.set(
-        caret,
-        {
-          x: () => caretPosition(character, heading, caret).x,
-          y: () => caretPosition(character, heading, caret).y,
-        },
-        position,
-      )
-    }
-
-    timeline.to(
-      caret,
-      {
-        x: () => caretPosition(character, heading, caret, true).x,
-        y: () => caretPosition(character, heading, caret, true).y,
-        duration: characterDelay,
-        ease: 'none',
-      },
-      position,
-    )
-  })
-
-  timeline.to(
-    caret,
-    { autoAlpha: 0, duration: 0.12, ease: 'power1.out' },
-    characters.length * characterDelay,
-  )
-  timeline.set(caret, { clearProps: 'transform' })
-
-  return timeline
-}
-
 function Intro({ pageRef }) {
   const introRef = useRef(null)
   const headerRef = useRef(null)
@@ -165,28 +70,13 @@ function Intro({ pageRef }) {
     const panels = Array.from(intro.querySelectorAll('.intro__panel'))
     const wordmark = page?.querySelector('.preview__wordmark')
     const status = page?.querySelector('.preview__menu-toggle')
-    const heading = page?.querySelector('#preview-title')
-    const headlineParts = page
-      ? Array.from(page.querySelectorAll('.preview__title-part'))
-      : []
-    const headlineCharacters = page
-      ? Array.from(page.querySelectorAll('.preview__title-character'))
-      : []
-    const headlineCaret = page?.querySelector('.preview__title-caret')
-    const pageSubtitle = page?.querySelector('.preview__subtitle')
-    const accentLine = page?.querySelector('.preview__accent-line')
-    const metadata = page
-      ? Array.from(page.querySelectorAll('.preview__footer > span'))
-      : []
+    const heroWordmark = page?.querySelector('.preview__visual-wordmark')
+    const heroCharacter = page?.querySelector('.preview__visual-character')
     const homepageElements = [
       wordmark,
       status,
-      ...headlineParts,
-      ...headlineCharacters,
-      headlineCaret,
-      pageSubtitle,
-      accentLine,
-      ...metadata,
+      heroWordmark,
+      heroCharacter,
     ].filter(Boolean)
 
     let context
@@ -238,18 +128,18 @@ function Intro({ pageRef }) {
 
         gsap.set(wordmark, { autoAlpha: 0, x: -32 })
         gsap.set(status, { autoAlpha: 0, x: 32 })
-        gsap.set(headlineParts, {
-          clipPath: 'inset(0 100% 0 0)',
-          y: 18,
+        gsap.set(heroWordmark, {
+          autoAlpha: 0,
+          x: -18,
+          y: 8,
+          scale: 0.96,
         })
-        gsap.set(headlineCharacters, { autoAlpha: 0 })
-        gsap.set(headlineCaret, { autoAlpha: 0, x: 0, y: 0 })
-        gsap.set(pageSubtitle, { autoAlpha: 0, y: 12 })
-        gsap.set(accentLine, {
-          scaleX: 0,
-          transformOrigin: '50% 50%',
+        gsap.set(heroCharacter, {
+          autoAlpha: 0,
+          x: 20,
+          y: 14,
+          scale: 0.97,
         })
-        gsap.set(metadata, { autoAlpha: 0, y: 10 })
 
         const timeline = gsap.timeline({
           defaults: { ease: 'power3.out' },
@@ -401,52 +291,39 @@ function Intro({ pageRef }) {
             },
             panelStart,
           )
-          .add(
-            createHeadlineTimeline({
-              characters: headlineCharacters,
-              caret: headlineCaret,
-              heading,
-              parts: headlineParts,
-              characterDelay: 0.008,
-              partDuration: isMobile ? 0.18 : 0.2,
-            }),
-            pageStart,
-          )
           .to(
             wordmark,
             { autoAlpha: 1, x: 0, duration: 0.26, ease: 'power3.out' },
             pageStart + 0.04,
           )
           .to(
+            heroWordmark,
+            {
+              autoAlpha: 1,
+              x: 0,
+              y: 0,
+              scale: 1,
+              duration: 0.48,
+              ease: 'power3.out',
+            },
+            pageStart,
+          )
+          .to(
+            heroCharacter,
+            {
+              autoAlpha: 1,
+              x: 0,
+              y: 0,
+              scale: 1,
+              duration: 0.55,
+              ease: 'power3.out',
+            },
+            pageStart + 0.08,
+          )
+          .to(
             status,
             { autoAlpha: 1, x: 0, duration: 0.26, ease: 'power3.out' },
             pageStart + 0.1,
-          )
-          .to(
-            pageSubtitle,
-            {
-              autoAlpha: 1,
-              y: 0,
-              duration: isMobile ? 0.16 : 0.18,
-              ease: 'power3.out',
-            },
-            pageStart + 0.2,
-          )
-          .to(
-            accentLine,
-            { scaleX: 1, duration: 0.22, ease: 'power3.out' },
-            pageStart + 0.2,
-          )
-          .to(
-            metadata,
-            {
-              autoAlpha: 1,
-              y: 0,
-              duration: isMobile ? 0.16 : 0.18,
-              stagger: 0.05,
-              ease: 'power3.out',
-            },
-            pageStart + 0.2,
           )
 
         timelineRef.current = timeline
@@ -459,57 +336,15 @@ function Intro({ pageRef }) {
       return undefined
     }
 
-    let focusTimeline
-    const replayHeadlineOnFocus = () => {
-      if (
-        motionPreference.matches ||
-        focusTimeline?.isActive() ||
-        headlineCharacters.length === 0
-      ) {
-        return
-      }
-
-      focusTimeline?.kill()
-      gsap.set(headlineParts, {
-        clipPath: 'inset(0 100% 0 0)',
-        y: 0,
-      })
-      gsap.set(headlineCharacters, { autoAlpha: 0 })
-      gsap.set(headlineCaret, { autoAlpha: 0, x: 0, y: 0 })
-      focusTimeline = createHeadlineTimeline({
-        characters: headlineCharacters,
-        caret: headlineCaret,
-        heading,
-        parts: headlineParts,
-        characterDelay: 0.012,
-        partDuration: 0.28,
-      })
-    }
-
-    const handleHeadlineFocus = () => {
-      if (heading?.matches(':focus-visible')) replayHeadlineOnFocus()
-    }
-
-    heading?.addEventListener('focus', handleHeadlineFocus)
-
     const handleMotionChange = (event) => {
       if (event.matches) {
         timelineRef.current?.progress(1)
-        focusTimeline?.kill()
-        gsap.set(headlineParts, {
-          clipPath: 'inset(0 0 0 0)',
-          y: 0,
-        })
-        gsap.set(headlineCharacters, { autoAlpha: 1 })
-        gsap.set(headlineCaret, { autoAlpha: 0, x: 0, y: 0 })
       }
     }
 
     motionPreference.addEventListener('change', handleMotionChange)
 
     return () => {
-      heading?.removeEventListener('focus', handleHeadlineFocus)
-      focusTimeline?.kill()
       motionPreference.removeEventListener('change', handleMotionChange)
       timelineRef.current = null
       context.revert()

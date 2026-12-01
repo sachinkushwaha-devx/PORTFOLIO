@@ -446,7 +446,6 @@ function Contact() {
             &lt;/&gt;
           </span>
           <span aria-hidden="true" className="contact__signature-rule" />
-          <span className="contact__location font-meta">UTTAR PRADESH, INDIA</span>
         </div>
 
         <nav aria-label="Social profiles" className="contact__socials">
@@ -462,7 +461,7 @@ function Contact() {
                 className="contact__social-icon"
                 icon={link.icon}
               />
-              <span>{link.label}</span>
+              <span className="sr-only">{link.label}</span>
               <ArrowUpRight
                 aria-hidden="true"
                 className="contact__social-arrow"

@@ -1,232 +1,102 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import { gsap } from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import portfolioWordmark from '../../assets/images/a_transparent_background_png_style_graphic_composi.png'
+import animePortrait from '../../assets/images/Neon Ribbon Anime Portrait.png'
 import './Hero.css'
 
-const creativeCode = "const creative = 'always'"
-
-const renderHeadlineCharacters = (text) =>
-  Array.from(text, (character, index) => (
-    <span className="preview__title-character" key={index}>
-      {character}
-    </span>
-  ))
+gsap.registerPlugin(ScrollTrigger)
 
 function Hero() {
   const heroRef = useRef(null)
-  const [typedCode, setTypedCode] = useState(() =>
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      ? creativeCode
-      : '',
-  )
-
-  useEffect(() => {
-    const motionPreference = window.matchMedia(
-      '(prefers-reduced-motion: reduce)',
-    )
-    let characterIndex = motionPreference.matches ? creativeCode.length : 0
-    let deleting = false
-    let timer
-
-    const typeNextCharacter = () => {
-      if (motionPreference.matches) return
-
-      if (!deleting && characterIndex < creativeCode.length) {
-        characterIndex += 1
-        setTypedCode(creativeCode.slice(0, characterIndex))
-        timer = window.setTimeout(typeNextCharacter, 65)
-      } else if (!deleting) {
-        deleting = true
-        timer = window.setTimeout(typeNextCharacter, 1000)
-      } else if (characterIndex > 0) {
-        characterIndex -= 1
-        setTypedCode(creativeCode.slice(0, characterIndex))
-        timer = window.setTimeout(typeNextCharacter, 45)
-      } else {
-        deleting = false
-        timer = window.setTimeout(typeNextCharacter, 260)
-      }
-    }
-
-    const handleMotionChange = (event) => {
-      window.clearTimeout(timer)
-      if (event.matches) {
-        characterIndex = creativeCode.length
-        deleting = false
-        setTypedCode(creativeCode)
-      } else {
-        characterIndex = 0
-        deleting = false
-        setTypedCode('')
-        timer = window.setTimeout(typeNextCharacter, 65)
-      }
-    }
-
-    motionPreference.addEventListener('change', handleMotionChange)
-    if (motionPreference.matches) setTypedCode(creativeCode)
-    else timer = window.setTimeout(typeNextCharacter, 65)
-
-    return () => {
-      motionPreference.removeEventListener('change', handleMotionChange)
-      window.clearTimeout(timer)
-    }
-  }, [])
 
   useLayoutEffect(() => {
     const hero = heroRef.current
     if (!hero) return undefined
 
-    const highlights = Array.from(
-      hero.querySelectorAll('.preview__title-highlight-bg'),
-    )
-    const finePointer = window.matchMedia(
-      '(hover: hover) and (pointer: fine)',
-    )
-    if (!finePointer.matches || highlights.length === 0) return undefined
+    const wordmark = hero.querySelector('.preview__visual-wordmark-layer')
+    const character = hero.querySelector('.preview__visual-character-layer')
+    const glow = hero.querySelector('.preview__visual-glow')
+    const motion = gsap.matchMedia()
 
-    const motionPreference = window.matchMedia(
-      '(prefers-reduced-motion: reduce)',
-    )
-    const moveX = highlights.map((highlight) =>
-      gsap.quickTo(highlight, 'x', { duration: 0.55, ease: 'power3.out' }),
-    )
-    const moveY = highlights.map((highlight) =>
-      gsap.quickTo(highlight, 'y', { duration: 0.55, ease: 'power3.out' }),
-    )
+    motion.add('(prefers-reduced-motion: no-preference)', () => {
+      const mobile = () => window.matchMedia('(max-width: 40rem)').matches
+      const compact = () => window.matchMedia('(max-width: 64rem)').matches
+      const wordmarkX = () => (mobile() ? -12 : compact() ? -32 : -58)
+      const characterX = () => (mobile() ? 16 : compact() ? 38 : 68)
+      const characterY = () => (mobile() ? -12 : compact() ? -24 : -40)
 
-    const resetHighlights = (immediate = false) => {
-      if (immediate) {
-        gsap.killTweensOf(highlights)
-        gsap.set(highlights, { x: 0, y: 0 })
-        return
-      }
+      gsap
+        .timeline({
+          scrollTrigger: {
+            trigger: hero,
+            start: 'top top',
+            end: 'bottom top',
+            scrub: 0.6,
+            invalidateOnRefresh: true,
+          },
+        })
+        .to(
+          wordmark,
+          {
+            x: wordmarkX,
+            scale: () => (mobile() ? 0.98 : 0.93),
+            autoAlpha: 0,
+            duration: 1,
+            ease: 'none',
+          },
+          0,
+        )
+        .to(
+          character,
+          {
+            x: characterX,
+            y: characterY,
+            scale: () => (mobile() ? 0.98 : 0.95),
+            autoAlpha: 0,
+            duration: 1,
+            ease: 'none',
+          },
+          0,
+        )
+        .to(
+          glow,
+          { opacity: 0.72, duration: 0.32, ease: 'none' },
+          0.12,
+        )
+        .to(glow, { opacity: 0, duration: 0.56, ease: 'none' }, 0.44)
+    })
 
-      moveX.forEach((move) => move(0))
-      moveY.forEach((move) => move(0))
-    }
-
-    const handlePointerMove = (event) => {
-      if (motionPreference.matches) {
-        resetHighlights(true)
-        return
-      }
-
-      if (
-        event.target instanceof Element &&
-        event.target.closest('.preview__title')
-      ) {
-        gsap.killTweensOf(highlights)
-        return
-      }
-
-      if (event.pointerType === 'touch') {
-        resetHighlights()
-        return
-      }
-
-      const bounds = hero.getBoundingClientRect()
-      if (!bounds.width || !bounds.height) return
-
-      const x = gsap.utils.clamp(
-        -4,
-        4,
-        ((event.clientX - bounds.left) / bounds.width - 0.5) * 8,
-      )
-      const y = gsap.utils.clamp(
-        -4,
-        4,
-        ((event.clientY - bounds.top) / bounds.height - 0.5) * 8,
-      )
-
-      highlights.forEach((_, index) => {
-        const depth = index === 0 ? 1 : 0.75
-        moveX[index](x * depth)
-        moveY[index](y * depth)
-      })
-    }
-
-    const handlePointerLeave = () => resetHighlights()
-    const handleMotionChange = (event) => {
-      if (event.matches) resetHighlights(true)
-    }
-
-    hero.addEventListener('pointermove', handlePointerMove)
-    hero.addEventListener('pointerleave', handlePointerLeave)
-    motionPreference.addEventListener('change', handleMotionChange)
-
-    return () => {
-      hero.removeEventListener('pointermove', handlePointerMove)
-      hero.removeEventListener('pointerleave', handlePointerLeave)
-      motionPreference.removeEventListener('change', handleMotionChange)
-      gsap.killTweensOf(highlights)
-      gsap.set(highlights, { clearProps: 'transform' })
-    }
+    return () => motion.revert()
   }, [])
 
   return (
-    <>
-      <section
-        aria-labelledby="preview-title"
-        className="preview__hero"
-        ref={heroRef}
-      >
-        <h1
-          aria-label="DESIGNING DIGITAL EXPERIENCES."
-          className="preview__title font-display"
-          id="preview-title"
-          tabIndex={0}
-        >
-          <span aria-hidden="true" className="preview__title-line">
-            <span className="preview__title-part">
-              <span className="preview__title-reveal">
-                <span className="preview__title-content">
-                  {renderHeadlineCharacters('DESIGNING')}
-                </span>
-              </span>
-            </span>
-          </span>
-          <span
-            aria-hidden="true"
-            className="preview__title-line preview__title-second"
-          >
-            <span className="preview__title-part">
-              <span className="preview__title-reveal">
-                <span className="preview__title-content">
-                  {renderHeadlineCharacters('DIGITAL')}
-                </span>
-              </span>
-            </span>{' '}
-            <span className="preview__title-part preview__title-highlight">
-              <span className="preview__title-reveal">
-                <span
-                  aria-hidden="true"
-                  className="preview__title-highlight-bg"
-                />
-                <span className="preview__title-highlight-text">
-                  {renderHeadlineCharacters('EXPERIENCES.')}
-                </span>
-              </span>
-            </span>
-          </span>
-          <span aria-hidden="true" className="preview__title-caret" />
-        </h1>
-        <p className="preview__subtitle">
-          Sachin Kushwaha
-        </p>
-        <p className="preview__code-line font-meta">
-          <span className="sr-only">{creativeCode}</span>
-          <span aria-hidden="true" className="preview__code-typing">
-            {typedCode}
-            <span className="preview__code-caret" />
-          </span>
-        </p>
-        <span className="preview__accent-line" aria-hidden="true" />
-      </section>
-
-      <footer className="preview__footer font-meta">
-        <span>UTTAR PRADESH, INDIA</span>
-        <span>PORTFOLIO 2026</span>
-      </footer>
-    </>
+    <section
+      aria-label="Portfolio artwork"
+      className="preview__hero"
+      ref={heroRef}
+    >
+      <div className="preview__visual">
+        <span
+          className="preview__visual-glow"
+          aria-hidden="true"
+        />
+        <div className="preview__visual-wordmark-layer">
+          <img
+            alt="Portfolio wordmark with technology stack icons"
+            className="preview__visual-wordmark"
+            src={portfolioWordmark}
+          />
+        </div>
+        <div className="preview__visual-character-layer">
+          <img
+            alt="Anime developer character wrapped in a neon lime ribbon"
+            className="preview__visual-character"
+            src={animePortrait}
+          />
+        </div>
+      </div>
+    </section>
   )
 }
 

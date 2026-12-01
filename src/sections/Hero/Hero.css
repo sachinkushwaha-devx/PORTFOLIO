@@ -1,163 +1,88 @@
 .preview__hero {
-  position: relative;
-  container-type: inline-size;
-  align-self: center;
+  display: grid;
+  place-items: center;
   width: min(100%, var(--container-wide));
+  min-height: min(78svh, 56rem);
   margin-inline: auto;
-  padding-block: var(--space-16);
-  text-align: center;
+  padding-block: clamp(1.5rem, 3vh, 2.5rem);
 }
 
-.preview__title {
-  position: relative;
-  margin: 0;
-  font-size: var(--type-display);
-  font-weight: 600;
-  line-height: 0.88;
-  letter-spacing: -0.075em;
-  text-wrap: balance;
-}
-
-.preview__title > span {
-  display: block;
-}
-
-.preview__title-second {
-  margin-top: 0.08em;
-  white-space: nowrap;
-}
-
-.preview__title-part {
-  display: inline-block;
-}
-
-.preview__title-highlight {
+.preview__visual {
   position: relative;
   isolation: isolate;
-  color: var(--bg-primary);
+  width: min(100%, 86rem);
+  aspect-ratio: 1.72;
+  margin-inline: auto;
+  overflow: hidden;
 }
 
-.preview__title-highlight::before {
+.preview__visual-glow {
   position: absolute;
   z-index: 0;
-  inset: 0.03em -0.06em;
-  background: var(--accent);
-  content: '';
-}
-
-.preview__title-reveal {
-  position: relative;
-  display: inline-block;
-}
-
-.preview__title-highlight .preview__title-reveal {
-  z-index: 1;
-}
-
-.preview__title-character {
-  display: inline;
-}
-
-.preview__title-caret {
-  position: absolute;
-  z-index: 2;
-  top: 0;
-  left: 0;
-  width: 0.02em;
-  min-width: 1px;
-  height: 0.72em;
-  background: var(--accent);
-  box-shadow: 0 0 0 1px var(--bg-primary);
-  opacity: 0;
+  inset: 12%;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse,
+    rgb(200 255 0 / 18%) 0%,
+    rgb(200 255 0 / 7%) 38%,
+    transparent 72%
+  );
+  opacity: 0.4;
   pointer-events: none;
-  animation: preview-title-caret-blink 0.72s steps(2, start) infinite;
 }
 
-@keyframes preview-title-caret-blink {
-  0%,
-  49% {
-    background-color: var(--accent);
-  }
-
-  50%,
-  100% {
-    background-color: transparent;
-  }
+.preview__visual-wordmark-layer,
+.preview__visual-character-layer {
+  position: absolute;
+  height: 100%;
+  will-change: transform, opacity;
 }
 
-.preview__subtitle {
-  margin: clamp(1.5rem, 3vw, 2.5rem) 0 0;
-  color: var(--text-secondary);
-  font-size: var(--type-body);
+.preview__visual-wordmark-layer {
+  z-index: 1;
+  inset: 0;
+  width: 100%;
 }
 
-.preview__code-line {
-  min-height: 1.5em;
-  margin: 0.5rem 0 0;
-  color: var(--text-secondary);
-  font-size: var(--type-meta);
-  line-height: 1.5;
+.preview__visual-character-layer {
+  z-index: 2;
+  right: 9%;
+  bottom: 0;
+  width: 55%;
 }
 
-.preview__code-caret {
-  display: inline-block;
-  width: 1px;
-  height: 1em;
-  margin-left: 0.15em;
-  background: var(--accent);
-  vertical-align: -0.15em;
-  animation: preview-code-caret-blink 1s steps(2, start) infinite;
-}
-
-@keyframes preview-code-caret-blink {
-  50% {
-    opacity: 0;
-  }
-}
-
-.preview__accent-line {
+.preview__visual-wordmark,
+.preview__visual-character {
   display: block;
-  width: clamp(2.5rem, 6vw, 4.5rem);
-  height: 1px;
-  margin: clamp(1.5rem, 3vw, 2.25rem) auto 0;
-  background: var(--accent);
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
-.preview__footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-  padding-top: var(--space-4);
-  border-top: var(--border-width) solid var(--border-color);
-  color: var(--text-secondary);
-  font-size: var(--type-meta);
-  letter-spacing: 0.08em;
+.preview__visual-character {
+  object-position: center bottom;
 }
 
-@supports (font-size: 1cqi) {
-  .preview__title {
-    font-size: min(var(--type-display), 9cqi);
+@media (max-width: 64rem) {
+  .preview__hero {
+    min-height: unset;
+    padding-block: clamp(1.5rem, 3vh, 2.5rem);
+  }
+
+  .preview__visual {
+    width: min(100%, 56rem);
+    aspect-ratio: 1.5;
   }
 }
 
 @media (max-width: 40rem) {
-  .preview__title {
-    font-size: clamp(1.5rem, 8vw, 3rem);
-    letter-spacing: -0.07em;
+  .preview__visual {
+    min-height: 16rem;
+    aspect-ratio: 1.05;
   }
 
-  .preview__footer {
-    font-size: var(--type-meta);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .preview__title-caret {
-    animation: none !important;
-  }
-
-  .preview__code-caret {
-    animation: none !important;
+  .preview__visual-character-layer {
+    right: 5%;
+    width: 64%;
   }
 }
