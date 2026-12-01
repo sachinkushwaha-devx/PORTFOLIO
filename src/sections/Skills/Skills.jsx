@@ -10,6 +10,16 @@ gsap.registerPlugin(ScrollTrigger)
 const ribbonWords = ['BUILD', 'DESIGN', 'DEVELOP', 'EXPERIMENT', 'CREATE']
 const ribbonLanes = ['forward', 'reverse']
 
+/* Brand colors that are too dark for a dark background get skipped
+   so the CSS fallback (--accent) kicks in automatically. */
+function visibleBrandColor(hex) {
+  const r = parseInt(hex.slice(0, 2), 16) / 255
+  const g = parseInt(hex.slice(2, 4), 16) / 255
+  const b = parseInt(hex.slice(4, 6), 16) / 255
+  const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b
+  return luminance > 0.18 ? `#${hex}` : undefined
+}
+
 function Skills() {
   const sectionRef = useRef(null)
   const ribbonRef = useRef(null)
@@ -164,7 +174,13 @@ function Skills() {
             </header>
             <ul className="skills__technology-grid">
               {group.technologies.map((technology) => (
-                <li className="skills__technology" key={technology.name}>
+                <li
+                  className="skills__technology"
+                  key={technology.name}
+                  style={{
+                    '--brand-color': visibleBrandColor(technology.icon.hex),
+                  }}
+                >
                   <span aria-hidden="true" className="skills__technology-icon">
                     <BrandIcon
                       className="skills__technology-icon-svg"

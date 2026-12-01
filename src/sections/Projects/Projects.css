@@ -24,7 +24,7 @@
   letter-spacing: -0.085em;
 }
 
-.projects__title span {
+.projects__title-line--accent {
   color: var(--accent);
 }
 

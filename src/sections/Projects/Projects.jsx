@@ -6,8 +6,6 @@ import BrandIcon from '../../components/common/BrandIcon.jsx'
 import { projects } from '../../data/projects.js'
 import './Projects.css'
 
-gsap.registerPlugin(ScrollTrigger)
-
 const prefersReducedMotion = () =>
   window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -214,27 +212,62 @@ function Projects() {
     motionContext.current = hoverContext
 
     media.add('(prefers-reduced-motion: no-preference)', () => {
+      const heading = sectionRef.current.querySelector('.projects__title')
+      const headingLines = gsap.utils.toArray(
+        '.motion-text-inner',
+        heading,
+      )
       const rows = gsap.utils.toArray(
         '.project-row__trigger',
         sectionRef.current,
       )
 
-      gsap.fromTo(
-        rows,
-        { autoAlpha: 0, y: 18 },
-        {
-          autoAlpha: 1,
-          y: 0,
-          duration: 0.55,
-          stagger: 0.08,
-          ease: 'power3.out',
+      gsap
+        .timeline({
           scrollTrigger: {
-            trigger: sectionRef.current,
-            start: 'top 82%',
+            trigger: heading,
+            start: 'top 80%',
             once: true,
           },
-        },
-      )
+        })
+        .fromTo(
+          headingLines,
+          { yPercent: 115, autoAlpha: 0.35 },
+          {
+            immediateRender: false,
+            yPercent: 0,
+            autoAlpha: 1,
+            duration: 0.72,
+            stagger: 0.17,
+            ease: 'power3.out',
+            clearProps: 'transform',
+          },
+        )
+
+      gsap
+        .timeline({
+          scrollTrigger: {
+            trigger: rows[0],
+            start: 'top 80%',
+            once: true,
+          },
+        })
+        .fromTo(
+          rows,
+          {
+            x: (index) => (index === 0 ? -52 : 52),
+            autoAlpha: 0.3,
+          },
+          {
+            immediateRender: false,
+            x: 0,
+            autoAlpha: 1,
+            duration: 0.68,
+            stagger: 0.22,
+            ease: 'power3.out',
+            clearProps: 'transform',
+          },
+        )
     })
 
     return () => {
@@ -399,9 +432,12 @@ function Projects() {
       <header className="projects__header">
         <p className="projects__eyebrow font-meta">WORK / 02 PROJECTS</p>
         <h2 className="projects__title font-display" id="projects-title">
-          Selected
-          <br />
-          <span>work.</span>
+          <span className="motion-text-line">
+            <span className="motion-text-inner">Selected</span>
+          </span>
+          <span className="motion-text-line projects__title-line--accent">
+            <span className="motion-text-inner">work.</span>
+          </span>
         </h2>
       </header>
 

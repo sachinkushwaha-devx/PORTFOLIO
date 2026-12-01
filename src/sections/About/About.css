@@ -33,7 +33,7 @@
   text-wrap: balance;
 }
 
-.about__title span {
+.about__title-word--accent {
   color: var(--accent);
 }
 

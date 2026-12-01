@@ -129,8 +129,8 @@
 }
 
 .skills__technology:hover {
-  border-color: rgb(200 255 0 / 0.55);
-  background-color: rgb(200 255 0 / 0.045);
+  border-color: color-mix(in srgb, var(--brand-color, var(--accent)) 55%, transparent);
+  background-color: color-mix(in srgb, var(--brand-color, var(--accent)) 5%, transparent);
 }
 
 .skills__technology-icon {
@@ -146,7 +146,7 @@
 }
 
 .skills__technology:hover .skills__technology-icon {
-  color: var(--accent);
+  color: var(--brand-color, var(--accent));
   rotate: 5deg;
 }
 
@@ -170,7 +170,7 @@
 }
 
 .skills__technology:hover .skills__technology-name {
-  color: var(--accent);
+  color: var(--brand-color, var(--accent));
   translate: 0.2rem 0;
 }
 

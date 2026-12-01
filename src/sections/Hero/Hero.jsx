@@ -1,6 +1,8 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { gsap } from 'gsap'
 import './Hero.css'
+
+const creativeCode = "const creative = 'always'"
 
 const renderHeadlineCharacters = (text) =>
   Array.from(text, (character, index) => (
@@ -11,6 +13,63 @@ const renderHeadlineCharacters = (text) =>
 
 function Hero() {
   const heroRef = useRef(null)
+  const [typedCode, setTypedCode] = useState(() =>
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      ? creativeCode
+      : '',
+  )
+
+  useEffect(() => {
+    const motionPreference = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    )
+    let characterIndex = motionPreference.matches ? creativeCode.length : 0
+    let deleting = false
+    let timer
+
+    const typeNextCharacter = () => {
+      if (motionPreference.matches) return
+
+      if (!deleting && characterIndex < creativeCode.length) {
+        characterIndex += 1
+        setTypedCode(creativeCode.slice(0, characterIndex))
+        timer = window.setTimeout(typeNextCharacter, 65)
+      } else if (!deleting) {
+        deleting = true
+        timer = window.setTimeout(typeNextCharacter, 1000)
+      } else if (characterIndex > 0) {
+        characterIndex -= 1
+        setTypedCode(creativeCode.slice(0, characterIndex))
+        timer = window.setTimeout(typeNextCharacter, 45)
+      } else {
+        deleting = false
+        timer = window.setTimeout(typeNextCharacter, 260)
+      }
+    }
+
+    const handleMotionChange = (event) => {
+      window.clearTimeout(timer)
+      if (event.matches) {
+        characterIndex = creativeCode.length
+        deleting = false
+        setTypedCode(creativeCode)
+      } else {
+        characterIndex = 0
+        deleting = false
+        setTypedCode('')
+        timer = window.setTimeout(typeNextCharacter, 65)
+      }
+    }
+
+    motionPreference.addEventListener('change', handleMotionChange)
+    if (motionPreference.matches) setTypedCode(creativeCode)
+    else timer = window.setTimeout(typeNextCharacter, 65)
+
+    return () => {
+      motionPreference.removeEventListener('change', handleMotionChange)
+      window.clearTimeout(timer)
+    }
+  }, [])
 
   useLayoutEffect(() => {
     const hero = heroRef.current
@@ -151,7 +210,14 @@ function Hero() {
           <span aria-hidden="true" className="preview__title-caret" />
         </h1>
         <p className="preview__subtitle">
-          Sachin Kushwaha <span aria-hidden="true">—</span> Web Developer
+          Sachin Kushwaha
+        </p>
+        <p className="preview__code-line font-meta">
+          <span className="sr-only">{creativeCode}</span>
+          <span aria-hidden="true" className="preview__code-typing">
+            {typedCode}
+            <span className="preview__code-caret" />
+          </span>
         </p>
         <span className="preview__accent-line" aria-hidden="true" />
       </section>

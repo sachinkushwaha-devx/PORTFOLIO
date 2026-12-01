@@ -10,7 +10,7 @@ const destinations = [
   { number: '04', label: 'CONTACT', href: '#contact' },
 ]
 
-function SiteNavigation({ pageRef }) {
+function SiteNavigation({ lenisRef, pageRef }) {
   const rootRef = useRef(null)
   const logoRef = useRef(null)
   const toggleRef = useRef(null)
@@ -35,6 +35,7 @@ function SiteNavigation({ pageRef }) {
       timelineRef.current?.kill()
       context.revert()
       restoreScroll()
+      lenisRef.current?.start()
       setPageUnavailable(false)
     }
   }, [])
@@ -139,6 +140,7 @@ function SiteNavigation({ pageRef }) {
     setIsOpen(false)
     setPageUnavailable(false)
     restoreScroll()
+    lenisRef.current?.start()
 
     const destination = destinationRef.current
     destinationRef.current = null
@@ -146,7 +148,9 @@ function SiteNavigation({ pageRef }) {
       if (window.location.hash !== destination) {
         window.history.pushState(null, '', destination)
       }
-      document.querySelector(destination)?.scrollIntoView()
+      const target = document.querySelector(destination)
+      if (target && lenisRef.current) lenisRef.current.scrollTo(target)
+      else target?.scrollIntoView()
     }
 
     toggleRef.current?.focus({ preventScroll: true })
@@ -158,6 +162,7 @@ function SiteNavigation({ pageRef }) {
     openRef.current = true
     setIsOpen(true)
     lockScroll()
+    lenisRef.current?.stop()
     setPageUnavailable(true)
 
     const overlay = overlayRef.current

@@ -74,6 +74,16 @@
   z-index: 0;
   width: clamp(4rem, 12vw, 8rem);
   color: var(--accent);
+  filter: drop-shadow(0 0 16px color-mix(in srgb, var(--accent) 35%, transparent));
+  overflow: visible;
+}
+
+.intro__liquid-group {
+  will-change: transform;
+}
+
+.intro__liquid-wave {
+  will-change: transform;
 }
 
 .intro__identity {

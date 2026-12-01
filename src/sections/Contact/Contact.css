@@ -40,6 +40,10 @@
   margin-block: -0.08em;
 }
 
+.contact__headline-line-inner {
+  display: block;
+}
+
 .contact__headline-line--accent {
   color: var(--accent);
 }

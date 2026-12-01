@@ -6,8 +6,6 @@ import BrandIcon from '../../components/common/BrandIcon.jsx'
 import { CONTACT_EMAIL, contactSocialLinks } from '../../data/contact.js'
 import './Contact.css'
 
-gsap.registerPlugin(ScrollTrigger)
-
 const mailtoHref = `mailto:${CONTACT_EMAIL}`
 const tickerLines = [
   { id: 'available', text: 'AVAILABLE FOR CREATIVE WORK' },
@@ -34,8 +32,8 @@ function Contact() {
     motion.add(
       '(prefers-reduced-motion: no-preference)',
       () => {
-        const words = gsap.utils.toArray(
-          '.contact__headline-word',
+        const headingLines = gsap.utils.toArray(
+          '.contact__headline-line-inner',
           section,
         )
         const supporting = section.querySelector('.contact__supporting')
@@ -47,84 +45,105 @@ function Contact() {
         gsap
           .timeline({
             scrollTrigger: {
-              trigger: section,
-              start: 'top 78%',
+              trigger: section.querySelector('.contact__title'),
+              start: 'top 80%',
               once: true,
             },
           })
           .fromTo(
-            words,
-            { autoAlpha: 0, yPercent: 112, rotation: 1 },
+            headingLines,
+            { autoAlpha: 0.35, yPercent: 115 },
             {
               immediateRender: false,
               autoAlpha: 1,
               yPercent: 0,
-              rotation: 0,
-              duration: 0.72,
-              stagger: 0.065,
+              duration: 0.68,
+              stagger: 0.18,
               ease: 'power3.out',
+              clearProps: 'transform',
             },
           )
           .fromTo(
             supporting,
-            { autoAlpha: 0, y: 12 },
+            { autoAlpha: 0.35, y: 18 },
             {
               immediateRender: false,
               autoAlpha: 1,
               y: 0,
-              duration: 0.48,
+              duration: 0.55,
               ease: 'power3.out',
+              clearProps: 'transform',
             },
-            0.24,
+            0.5,
           )
+
+        gsap
+          .timeline({
+            scrollTrigger: {
+              trigger: section.querySelector('.contact__actions'),
+              start: 'top 80%',
+              once: true,
+            },
+          })
           .fromTo(
             cta,
-            { autoAlpha: 0, y: 16 },
+            { autoAlpha: 0.35, y: 22 },
+            {
+              immediateRender: false,
+              autoAlpha: 1,
+              y: 0,
+              duration: 0.62,
+              ease: 'power3.out',
+              clearProps: 'transform',
+            },
+          )
+          .fromTo(
+            emailRow,
+            { autoAlpha: 0.35, y: 18 },
+            {
+              immediateRender: false,
+              autoAlpha: 1,
+              y: 0,
+              duration: 0.56,
+              ease: 'power3.out',
+              clearProps: 'transform',
+            },
+            0.22,
+          )
+
+        gsap
+          .timeline({
+            scrollTrigger: {
+              trigger: section.querySelector('.contact__footer'),
+              start: 'top 80%',
+              once: true,
+            },
+          })
+          .fromTo(
+            socials,
+            { autoAlpha: 0.35, y: 18 },
+            {
+              immediateRender: false,
+              autoAlpha: 1,
+              y: 0,
+              duration: 0.56,
+              stagger: 0.12,
+              ease: 'power3.out',
+              clearProps: 'transform',
+            },
+          )
+          .fromTo(
+            signature,
+            { autoAlpha: 0.35, y: 16 },
             {
               immediateRender: false,
               autoAlpha: 1,
               y: 0,
               duration: 0.52,
               ease: 'power3.out',
+              clearProps: 'transform',
             },
-            0.34,
-          )
-          .fromTo(
-            emailRow,
-            { autoAlpha: 0, x: 10 },
-            {
-              immediateRender: false,
-              autoAlpha: 1,
-              x: 0,
-              duration: 0.44,
-              ease: 'power3.out',
-            },
-            0.42,
-          )
-          .fromTo(
-            socials,
-            { autoAlpha: 0, y: 10 },
-            {
-              immediateRender: false,
-              autoAlpha: 1,
-              y: 0,
-              duration: 0.42,
-              stagger: 0.07,
-              ease: 'power3.out',
-            },
-            0.52,
-          )
-          .fromTo(
-            signature,
-            { autoAlpha: 0, y: 8 },
-            {
-              immediateRender: false,
-              autoAlpha: 1,
-              y: 0,
-              duration: 0.4,
-              ease: 'power3.out',
-            },
-            0.58,
+            0.16,
           )
 
         const tickerTracks = gsap.utils.toArray(
@@ -310,15 +329,19 @@ function Contact() {
           <p className="contact__eyebrow font-meta">05 / GET IN TOUCH</p>
           <h2 className="contact__title font-display" id="contact-title">
             <span className="contact__headline-line">
-              <span className="contact__headline-word">Have</span>{' '}
-              <span className="contact__headline-word">an</span>{' '}
-              <span className="contact__headline-word">idea?</span>
+              <span className="contact__headline-line-inner">
+                <span className="contact__headline-word">Have</span>{' '}
+                <span className="contact__headline-word">an</span>{' '}
+                <span className="contact__headline-word">idea?</span>
+              </span>
             </span>
             <span className="contact__headline-line contact__headline-line--accent">
-              <span className="contact__headline-word">Let&apos;s</span>{' '}
-              <span className="contact__headline-word">make</span>{' '}
-              <span className="contact__headline-word">it</span>{' '}
-              <span className="contact__headline-word">happen.</span>
+              <span className="contact__headline-line-inner">
+                <span className="contact__headline-word">Let&apos;s</span>{' '}
+                <span className="contact__headline-word">make</span>{' '}
+                <span className="contact__headline-word">it</span>{' '}
+                <span className="contact__headline-word">happen.</span>
+              </span>
             </span>
           </h2>
         </div>

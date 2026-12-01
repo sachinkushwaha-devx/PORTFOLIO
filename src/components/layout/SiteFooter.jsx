@@ -6,8 +6,6 @@ import BrandIcon from '../common/BrandIcon.jsx'
 import { CONTACT_EMAIL, contactSocialLinks } from '../../data/contact.js'
 import './SiteFooter.css'
 
-gsap.registerPlugin(ScrollTrigger)
-
 const footerLinks = [
   { label: 'Home', href: '#top' },
   { label: 'Work', href: '#work' },
@@ -16,7 +14,7 @@ const footerLinks = [
   { label: 'Contact', href: '#contact' },
 ]
 
-function SiteFooter() {
+function SiteFooter({ lenisRef }) {
   const footerRef = useRef(null)
   const currentYear = new Date().getFullYear()
 
@@ -129,20 +127,13 @@ function SiteFooter() {
       window.history.pushState(null, '', href)
     }
 
-    target.scrollIntoView({
-      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
-        ? 'auto'
-        : 'smooth',
-    })
+    if (lenisRef.current) lenisRef.current.scrollTo(target)
+    else target.scrollIntoView()
   }
 
   const handleBackToTop = () => {
-    window.scrollTo({
-      top: 0,
-      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
-        ? 'auto'
-        : 'smooth',
-    })
+    if (lenisRef.current) lenisRef.current.scrollTo(0)
+    else window.scrollTo(0, 0)
   }
 
   return (

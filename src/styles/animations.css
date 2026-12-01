@@ -1,3 +1,26 @@
+.motion-text-line {
+  display: block;
+  overflow: hidden;
+  margin-block: -0.08em;
+  padding-block: 0.08em;
+}
+
+.motion-text-word {
+  display: inline-block;
+  overflow: hidden;
+  margin-block: -0.08em;
+  padding-block: 0.08em;
+  vertical-align: baseline;
+}
+
+.motion-text-inner {
+  display: inline-block;
+}
+
+.motion-text-line > .motion-text-inner {
+  display: block;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

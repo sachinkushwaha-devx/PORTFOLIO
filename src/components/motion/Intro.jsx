@@ -132,6 +132,8 @@ function Intro({ pageRef }) {
 
       page?.removeAttribute('aria-hidden')
       if (page) page.inert = false
+
+      window.dispatchEvent(new CustomEvent('introComplete'))
     }
 
     if (motionPreference.matches) {
@@ -145,7 +147,7 @@ function Intro({ pageRef }) {
     }
 
     const isMobile = window.matchMedia('(max-width: 40rem)').matches
-    const countDuration = isMobile ? 0.72 : 1.05
+    const countDuration = isMobile ? 1.05 : 1.55
     const collapseStart = 0.1 + countDuration + (isMobile ? 0.08 : 0.12)
     const collapseDuration = isMobile ? 0.18 : 0.26
     const nameStart = collapseStart + collapseDuration - 0.04
@@ -193,8 +195,20 @@ function Intro({ pageRef }) {
       context = gsap.context(() => {
         const count = { value: 0 }
 
+        const liquidGroup = markRef.current?.querySelector('.intro__liquid-group')
+        const liquidWave = markRef.current?.querySelector('.intro__liquid-wave')
+
         gsap.set(intro, { backgroundColor: 'var(--bg-primary)' })
-        gsap.set(markRef.current, { autoAlpha: 0, scale: 0.78 })
+        gsap.set(markRef.current, {
+          autoAlpha: 1,
+          scale: 1,
+        })
+        if (liquidGroup) {
+          gsap.set(liquidGroup, { y: 64 })
+        }
+        if (liquidWave) {
+          gsap.set(liquidWave, { x: 0 })
+        }
         gsap.set(identityRef.current, { autoAlpha: 0 })
         gsap.set(firstWordRef.current, {
           clipPath: 'inset(0 100% 0 0)',
@@ -242,8 +256,32 @@ function Intro({ pageRef }) {
           onComplete: activatePage,
         })
 
+        if (liquidGroup) {
+          // Liquid rise from bottom (y: 64) to top (y: 8, covering entire S)
+          timeline.to(
+            liquidGroup,
+            {
+              y: 8,
+              duration: countDuration,
+              ease: 'power1.inOut',
+            },
+            0.08,
+          )
+        }
+        if (liquidWave) {
+          // Fluid wavy slosh motion while liquid is rising
+          timeline.to(
+            liquidWave,
+            {
+              x: -48,
+              duration: countDuration,
+              ease: 'sine.inOut',
+            },
+            0.08,
+          )
+        }
+
         timeline
-          .to(markRef.current, { autoAlpha: 1, scale: 1, duration: 0.42 }, 0)
           .to(
             count,
             {
@@ -505,14 +543,37 @@ function Intro({ pageRef }) {
         <svg
           aria-hidden="true"
           className="intro__mark"
-          fill="none"
           ref={markRef}
           viewBox="0 0 64 64"
         >
+          <defs>
+            {/* Outline container defining the S letter shape as a mask */}
+            <mask id="intro-mark-mask">
+              <path
+                d="M12 10h40v11H23v7h20l9 9v17H12V43h29v-7H21l-9-9z"
+                fill="#ffffff"
+              />
+            </mask>
+          </defs>
+
+          {/* Faint subtle background outline of the S */}
           <path
             d="M12 10h40v11H23v7h20l9 9v17H12V43h29v-7H21l-9-9z"
             fill="currentColor"
+            opacity="0.08"
           />
+
+          {/* Liquid content masked by the S letter */}
+          <g mask="url(#intro-mark-mask)">
+            <g className="intro__liquid-group">
+              {/* Animated wave path that shifts horizontally while group rises vertically */}
+              <path
+                className="intro__liquid-wave"
+                d="M -64,0 Q -48,-5 -32,0 T 0,0 Q 16,-5 32,0 T 64,0 Q 80,-5 96,0 T 128,0 L 128,70 L -64,70 Z"
+                fill="currentColor"
+              />
+            </g>
+          </g>
         </svg>
 
         <div className="intro__identity" ref={identityRef}>

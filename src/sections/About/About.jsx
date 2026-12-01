@@ -3,8 +3,6 @@ import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import './About.css'
 
-gsap.registerPlugin(ScrollTrigger)
-
 function About() {
   const sectionRef = useRef(null)
 
@@ -14,6 +12,10 @@ function About() {
 
     media.add('(prefers-reduced-motion: no-preference)', () => {
       const heading = section.querySelector('.about__title')
+      const headingWords = gsap.utils.toArray(
+        '.motion-text-inner',
+        heading,
+      )
       const monogram = section.querySelector('.about__monogram')
       const paragraphs = gsap.utils.toArray('.about__copy p', section)
       const details = gsap.utils.toArray(
@@ -25,56 +27,92 @@ function About() {
       gsap
         .timeline({
           scrollTrigger: {
-            trigger: section,
-            start: 'top 78%',
+            trigger: heading,
+            start: 'top 80%',
             once: true,
           },
         })
         .fromTo(
-          heading,
-          { clipPath: 'inset(0% 0% 100% 0%)', y: 22 },
+          headingWords,
+          { yPercent: 115, autoAlpha: 0.35 },
           {
-            clipPath: 'inset(0% 0% 0% 0%)',
-            y: 0,
-            duration: 0.72,
+            immediateRender: false,
+            yPercent: 0,
+            autoAlpha: 1,
+            duration: 0.66,
+            stagger: 0.15,
             ease: 'power3.out',
+            clearProps: 'transform',
           },
         )
         .fromTo(
           monogram,
-          { autoAlpha: 0, scale: 0.94, y: 10 },
-          { autoAlpha: 1, scale: 1, y: 0, duration: 0.7, ease: 'power3.out' },
-          0.12,
-        )
-        .fromTo(
-          paragraphs,
-          { autoAlpha: 0, y: 16 },
+          { autoAlpha: 0.35, y: 12 },
           {
+            immediateRender: false,
             autoAlpha: 1,
             y: 0,
-            duration: 0.56,
-            stagger: 0.12,
+            duration: 0.6,
             ease: 'power3.out',
+            clearProps: 'transform',
           },
-          0.18,
-        )
-        .fromTo(
-          details,
-          { autoAlpha: 0, y: 12 },
-          {
-            autoAlpha: 1,
-            y: 0,
-            duration: 0.48,
-            stagger: 0.08,
-            ease: 'power3.out',
-          },
-          0.28,
+          0.2,
         )
         .fromTo(
           accent,
           { scaleX: 0 },
-          { scaleX: 1, duration: 0.58, ease: 'power3.out' },
-          0.4,
+          {
+            immediateRender: false,
+            scaleX: 1,
+            duration: 0.58,
+            ease: 'power3.out',
+            clearProps: 'transform',
+          },
+          0.34,
+        )
+
+      gsap
+        .timeline({
+          scrollTrigger: {
+            trigger: section.querySelector('.about__copy'),
+            start: 'top 80%',
+            once: true,
+          },
+        })
+        .fromTo(
+          paragraphs,
+          { autoAlpha: 0.35, y: 24 },
+          {
+            immediateRender: false,
+            autoAlpha: 1,
+            y: 0,
+            duration: 0.62,
+            stagger: 0.18,
+            ease: 'power3.out',
+            clearProps: 'transform',
+          },
+        )
+
+      gsap
+        .timeline({
+          scrollTrigger: {
+            trigger: section.querySelector('.about__details'),
+            start: 'top 80%',
+            once: true,
+          },
+        })
+        .fromTo(
+          details,
+          { autoAlpha: 0.35, y: 18 },
+          {
+            immediateRender: false,
+            autoAlpha: 1,
+            y: 0,
+            duration: 0.52,
+            stagger: 0.14,
+            ease: 'power3.out',
+            clearProps: 'transform',
+          },
         )
     })
 
@@ -92,7 +130,15 @@ function About() {
         <div className="about__heading-group">
           <p className="about__eyebrow font-meta">03 / ABOUT ME</p>
           <h2 className="about__title font-display" id="about-title">
-            Beyond the <span>code.</span>
+            <span className="motion-text-word">
+              <span className="motion-text-inner">Beyond</span>
+            </span>{' '}
+            <span className="motion-text-word">
+              <span className="motion-text-inner">the</span>
+            </span>{' '}
+            <span className="motion-text-word about__title-word--accent">
+              <span className="motion-text-inner">code.</span>
+            </span>
           </h2>
         </div>
 
