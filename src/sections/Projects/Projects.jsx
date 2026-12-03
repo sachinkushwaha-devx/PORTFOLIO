@@ -12,7 +12,13 @@ const prefersReducedMotion = () =>
 const projectStack = (project) =>
   project.technologies.map(({ name }) => name).join(' / ')
 
-function ProjectRow({ project, activeProject, motionContext, onOpen }) {
+function ProjectRow({
+  project,
+  activeProject,
+  motionContext,
+  onOpen,
+  stackOrder,
+}) {
   const animateRow = (event, active) => {
     if (
       prefersReducedMotion() ||
@@ -46,7 +52,7 @@ function ProjectRow({ project, activeProject, motionContext, onOpen }) {
   }
 
   return (
-    <li className="projects__item">
+    <li className="projects__item" style={{ zIndex: stackOrder }}>
       <button
         aria-expanded={activeProject?.number === project.number}
         aria-haspopup="dialog"
@@ -219,9 +225,11 @@ function Projects() {
         heading,
       )
       const rows = gsap.utils.toArray(
-        '.project-row__trigger',
+        '.projects__item',
         sectionRef.current,
       )
+      const stickyOffset = () =>
+        Math.min(Math.max(window.innerHeight * 0.14, 64), 112)
 
       gsap.to(heading, {
         y: -10,
@@ -232,6 +240,18 @@ function Projects() {
           end: 'bottom top',
           scrub: 0.6,
         },
+      })
+
+      rows.forEach((row) => {
+        ScrollTrigger.create({
+          trigger: row,
+          start: () => `top ${stickyOffset()}px`,
+          endTrigger: sectionRef.current,
+          end: () => `bottom ${stickyOffset()}px`,
+          pin: row,
+          pinSpacing: false,
+          anticipatePin: 1,
+        })
       })
 
       gsap
@@ -268,33 +288,6 @@ function Projects() {
             clearProps: 'transform,filter',
           },
           0.12,
-        )
-
-      gsap
-        .timeline({
-          scrollTrigger: {
-            trigger: rows[0],
-            start: 'top 80%',
-            once: true,
-          },
-        })
-        .fromTo(
-          rows,
-          {
-            x: (index) => (index === 0 ? -52 : 52),
-            autoAlpha: 0.3,
-            filter: 'blur(2px)',
-          },
-          {
-            immediateRender: false,
-            x: 0,
-            autoAlpha: 1,
-            filter: 'blur(0px)',
-            duration: 0.68,
-            stagger: 0.22,
-            ease: 'power3.out',
-            clearProps: 'transform,filter',
-          },
         )
     })
 
@@ -470,13 +463,14 @@ function Projects() {
       </header>
 
       <ul className="projects__list">
-        {projects.map((project) => (
+        {projects.map((project, index) => (
           <ProjectRow
             activeProject={activeProject}
             key={project.number}
             motionContext={motionContext}
             onOpen={openProject}
             project={project}
+            stackOrder={index + 1}
           />
         ))}
       </ul>

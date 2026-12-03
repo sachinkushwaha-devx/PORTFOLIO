@@ -39,6 +39,7 @@
 
 .projects__item {
   min-width: 0;
+  background-color: var(--bg-primary);
 }
 
 .project-row__trigger {
