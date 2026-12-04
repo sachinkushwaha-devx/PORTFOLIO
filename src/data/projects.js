@@ -11,19 +11,6 @@ import {
 export const projects = [
   {
     number: '01',
-    name: 'macOS-Inspired Web Desktop',
-    description:
-      'A responsive macOS-inspired web desktop with a Dock, draggable windows, Finder, Calculator, Music Player and Settings.',
-    category: 'INTERACTIVE WEB DESKTOP',
-    technologies: [
-      { name: 'React.js', icon: siReact },
-      { name: 'SCSS', icon: siSass },
-    ],
-    deployments: [{ name: 'Vercel', icon: siVercel }],
-    liveUrl: 'https://mac-os-psi-one.vercel.app/',
-  },
-  {
-    number: '02',
     name: 'Team Sync — Team Collaboration Platform',
     description:
       'A responsive collaboration platform with a dashboard, task management, team collaboration and member management.',
@@ -39,5 +26,18 @@ export const projects = [
       { name: 'Render', icon: siRender },
     ],
     liveUrl: 'https://team-sync-platform.vercel.app/',
+  },
+  {
+    number: '02',
+    name: 'macOS-Inspired Web Desktop',
+    description:
+      'A responsive macOS-inspired web desktop with a Dock, draggable windows, Finder, Calculator, Music Player and Settings.',
+    category: 'INTERACTIVE WEB DESKTOP',
+    technologies: [
+      { name: 'React.js', icon: siReact },
+      { name: 'SCSS', icon: siSass },
+    ],
+    deployments: [{ name: 'Vercel', icon: siVercel }],
+    liveUrl: 'https://mac-os-psi-one.vercel.app/',
   },
 ]

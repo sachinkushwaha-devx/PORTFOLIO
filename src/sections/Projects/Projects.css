@@ -39,6 +39,9 @@
 
 .projects__item {
   min-width: 0;
+}
+
+.projects__card {
   background-color: var(--bg-primary);
 }
 

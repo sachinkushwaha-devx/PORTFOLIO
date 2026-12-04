@@ -1,7 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ArrowUpRight, X } from 'lucide-react'
 import { gsap } from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import BrandIcon from '../../components/common/BrandIcon.jsx'
 import { projects } from '../../data/projects.js'
 import './Projects.css'
@@ -53,48 +52,50 @@ function ProjectRow({
 
   return (
     <li className="projects__item" style={{ zIndex: stackOrder }}>
-      <button
-        aria-expanded={activeProject?.number === project.number}
-        aria-haspopup="dialog"
-        aria-label={`Explore project ${project.number}: ${project.name}`}
-        className="project-row__trigger"
-        onBlur={(event) => animateRow(event, false)}
-        onClick={(event) => onOpen(project, event.currentTarget)}
-        onFocus={(event) => animateRow(event, true)}
-        onPointerEnter={(event) => animateRow(event, true)}
-        onPointerLeave={(event) => animateRow(event, false)}
-        type="button"
-      >
-        <span className="project-row__number font-meta">{project.number}</span>
-        <span className="project-row__content">
-          <span
-            aria-level="3"
-            className="project-row__title font-display"
-            role="heading"
-          >
-            {project.name}
-          </span>
-          <span className="project-row__metadata">
-            <span className="project-row__meta-item">
-              <span className="project-row__meta-label font-meta">CATEGORY</span>
-              <span className="project-row__meta-value">{project.category}</span>
+      <div className="projects__card">
+        <button
+          aria-expanded={activeProject?.number === project.number}
+          aria-haspopup="dialog"
+          aria-label={`Explore project ${project.number}: ${project.name}`}
+          className="project-row__trigger"
+          onBlur={(event) => animateRow(event, false)}
+          onClick={(event) => onOpen(project, event.currentTarget)}
+          onFocus={(event) => animateRow(event, true)}
+          onPointerEnter={(event) => animateRow(event, true)}
+          onPointerLeave={(event) => animateRow(event, false)}
+          type="button"
+        >
+          <span className="project-row__number font-meta">{project.number}</span>
+          <span className="project-row__content">
+            <span
+              aria-level="3"
+              className="project-row__title font-display"
+              role="heading"
+            >
+              {project.name}
             </span>
-            <span className="project-row__meta-item">
-              <span className="project-row__meta-label font-meta">TECH STACK</span>
-              <span className="project-row__meta-value">{projectStack(project)}</span>
+            <span className="project-row__metadata">
+              <span className="project-row__meta-item">
+                <span className="project-row__meta-label font-meta">CATEGORY</span>
+                <span className="project-row__meta-value">{project.category}</span>
+              </span>
+              <span className="project-row__meta-item">
+                <span className="project-row__meta-label font-meta">TECH STACK</span>
+                <span className="project-row__meta-value">{projectStack(project)}</span>
+              </span>
             </span>
           </span>
-        </span>
-        <span className="project-row__action font-meta">
-          <span className="project-row__explore">EXPLORE</span>
-          <ArrowUpRight
-            aria-hidden="true"
-            className="project-row__arrow"
-            size={22}
-            strokeWidth={1.5}
-          />
-        </span>
-      </button>
+          <span className="project-row__action font-meta">
+            <span className="project-row__explore">EXPLORE</span>
+            <ArrowUpRight
+              aria-hidden="true"
+              className="project-row__arrow"
+              size={22}
+              strokeWidth={1.5}
+            />
+          </span>
+        </button>
+      </div>
     </li>
   )
 }
@@ -224,13 +225,6 @@ function Projects() {
         '.motion-text-inner',
         heading,
       )
-      const rows = gsap.utils.toArray(
-        '.projects__item',
-        sectionRef.current,
-      )
-      const stickyOffset = () =>
-        Math.min(Math.max(window.innerHeight * 0.14, 64), 112)
-
       gsap.to(heading, {
         y: -10,
         ease: 'none',
@@ -240,18 +234,6 @@ function Projects() {
           end: 'bottom top',
           scrub: 0.6,
         },
-      })
-
-      rows.forEach((row) => {
-        ScrollTrigger.create({
-          trigger: row,
-          start: () => `top ${stickyOffset()}px`,
-          endTrigger: sectionRef.current,
-          end: () => `bottom ${stickyOffset()}px`,
-          pin: row,
-          pinSpacing: false,
-          anticipatePin: 1,
-        })
       })
 
       gsap
@@ -290,6 +272,39 @@ function Projects() {
           0.12,
         )
     })
+
+    media.add(
+      '(min-width: 64rem) and (prefers-reduced-motion: no-preference)',
+      () => {
+        const rows = gsap.utils.toArray('.projects__item', sectionRef.current)
+
+        rows.forEach((row, index) => {
+          const card = row.querySelector('.projects__card')
+          gsap
+            .timeline({
+              scrollTrigger: {
+                trigger: row,
+                start: 'top bottom',
+                end: 'bottom top',
+                scrub: true,
+                invalidateOnRefresh: true,
+              },
+            })
+            .to(card, {
+              y: () => row.offsetHeight,
+              rotation: index === 0 ? 2 : 5,
+              duration: 0.5,
+              ease: 'none',
+            })
+            .to(card, {
+              y: 0,
+              rotation: 0,
+              duration: 0.5,
+              ease: 'none',
+            })
+        })
+      },
+    )
 
     return () => {
       media.revert()
@@ -470,7 +485,7 @@ function Projects() {
             motionContext={motionContext}
             onOpen={openProject}
             project={project}
-            stackOrder={index + 1}
+            stackOrder={projects.length - index}
           />
         ))}
       </ul>
