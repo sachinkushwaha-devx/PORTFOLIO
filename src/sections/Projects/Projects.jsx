@@ -65,8 +65,8 @@ function ProjectRow({
           onPointerLeave={(event) => animateRow(event, false)}
           type="button"
         >
-          <span className="project-row__number font-meta">{project.number}</span>
           <span className="project-row__content">
+            <span className="project-row__number font-meta">{project.number}</span>
             <span
               aria-level="3"
               className="project-row__title font-display"
@@ -84,15 +84,15 @@ function ProjectRow({
                 <span className="project-row__meta-value">{projectStack(project)}</span>
               </span>
             </span>
-          </span>
-          <span className="project-row__action font-meta">
-            <span className="project-row__explore">EXPLORE</span>
-            <ArrowUpRight
-              aria-hidden="true"
-              className="project-row__arrow"
-              size={22}
-              strokeWidth={1.5}
-            />
+            <span className="project-row__action font-meta">
+              <span className="project-row__explore">EXPLORE</span>
+              <ArrowUpRight
+                aria-hidden="true"
+                className="project-row__arrow"
+                size={22}
+                strokeWidth={1.5}
+              />
+            </span>
           </span>
         </button>
       </div>
@@ -279,29 +279,25 @@ function Projects() {
         const rows = gsap.utils.toArray('.projects__item', sectionRef.current)
 
         rows.forEach((row, index) => {
-          const card = row.querySelector('.projects__card')
+          if (index === 0) return
+
+          const content = row.querySelector('.project-row__content')
           gsap
-            .timeline({
-              scrollTrigger: {
-                trigger: row,
-                start: 'top bottom',
-                end: 'bottom top',
-                scrub: true,
-                invalidateOnRefresh: true,
+            .fromTo(
+              content,
+              { y: () => -Math.min(row.offsetHeight * 0.32, 54) },
+              {
+                y: 0,
+                ease: 'none',
+                scrollTrigger: {
+                  trigger: row,
+                  start: 'top 84%',
+                  end: 'top 52%',
+                  scrub: 0.6,
+                  invalidateOnRefresh: true,
+                },
               },
-            })
-            .to(card, {
-              y: () => row.offsetHeight,
-              rotation: index === 0 ? 2 : 5,
-              duration: 0.5,
-              ease: 'none',
-            })
-            .to(card, {
-              y: 0,
-              rotation: 0,
-              duration: 0.5,
-              ease: 'none',
-            })
+            )
         })
       },
     )
