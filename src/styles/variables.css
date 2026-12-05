@@ -1,4 +1,5 @@
 :root {
+  /* Colors */
   --bg-primary: #000000;
   --bg-secondary: #121212;
   --text-primary: #ffffff;
@@ -6,35 +7,79 @@
   --accent: #c8ff00;
   --border-color: #292929;
 
+  /* Responsive spacing system (rem) */
+  --space-xs: 0.5rem;
+  --space-sm: 0.75rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2rem;
+  --space-2xl: 3rem;
+
+  /* Legacy spacing aliases (kept for backward compatibility) */
   --space-1: 0.25rem;
-  --space-2: 0.5rem;
-  --space-3: 0.75rem;
-  --space-4: 1rem;
-  --space-6: 1.5rem;
-  --space-8: 2rem;
-  --space-12: 3rem;
+  --space-2: var(--space-xs);
+  --space-3: var(--space-sm);
+  --space-4: var(--space-md);
+  --space-6: var(--space-lg);
+  --space-8: var(--space-xl);
+  --space-12: var(--space-2xl);
   --space-16: 4rem;
   --space-24: 6rem;
 
+  /* Section spacing (fluid, clamp-based) */
+  --section-spacing: clamp(4rem, 9vw, 8rem);
+
+  /* Layout dimensions (% and rem for responsive widths) */
   --container-copy: 42rem;
   --container-wide: 88rem;
   --page-gutter: clamp(1.25rem, 5vw, 5rem);
 
-  --type-display: clamp(4rem, 11vw, 11rem);
-  --type-heading: clamp(3.5rem, 9.5vw, 9rem);
-  --type-body: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
-  --type-meta: 0.75rem;
-  --type-small: 0.875rem;
-  --type-action: clamp(3rem, 7vw, 6.5rem);
-  --type-navigation: clamp(2.3rem, 7.4vw, 7rem);
-  --type-project: clamp(1.75rem, 3.6vw, 4rem);
-  --type-tagline: clamp(2.6rem, 5vw, 5rem);
-  --type-marquee: clamp(1.25rem, 3vw, 2.6rem);
+  /* Typography scale — responsive font sizes (clamp with vw) */
+  /* Hero heading */
+  --type-display: clamp(2.5rem, 5.5vw, 4.75rem);
+  /* Section headings */
+  --type-heading: clamp(1.875rem, 3.5vw, 3rem);
+  /* Project titles */
+  --type-project: clamp(1.25rem, 2vw, 1.75rem);
+  /* Subheadings */
+  --type-subheading: clamp(1.125rem, 1.5vw, 1.5rem);
+  /* Body text */
+  --type-body: clamp(0.875rem, 1.1vw, 1.125rem);
+  /* Navigation */
+  --type-navigation: clamp(0.8125rem, 0.9vw, 0.9375rem);
+  /* Small labels / uppercase labels */
+  --type-meta: clamp(0.6875rem, 0.8vw, 0.8125rem);
+  /* Small text */
+  --type-small: clamp(0.6875rem, 0.8vw, 0.8125rem);
+  /* CTA / action text */
+  --type-action: clamp(1.5rem, 3vw, 2rem);
+  /* Tagline */
+  --type-tagline: clamp(1.125rem, 2vw, 1.5rem);
+  /* Marquee / ticker */
+  --type-marquee: clamp(1rem, 2vw, 1.25rem);
 
+  /* Line heights (unitless) */
+  --lh-hero: 1;
+  --lh-heading: 1.1;
+  --lh-project: 1.2;
+  --lh-body: 1.6;
+  --lh-small: 1.4;
+  --lh-tagline: 0.9;
+
+  /* Letter spacing (em) */
+  --ls-hero: -0.04em;
+  --ls-heading: -0.03em;
+  --ls-project: -0.02em;
+  --ls-body: 0.01em;
+  --ls-small: 0.06em;
+  --ls-uppercase: 0.08em;
+
+  /* Borders (px only where fixed precision is necessary) */
   --border-width: 1px;
   --radius-small: 0.25rem;
   --radius-control: 0.375rem;
 
+  /* Duration & easing */
   --duration-fast: 180ms;
   --duration-base: 320ms;
   --ease-standard: cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -65,26 +110,4 @@
   --breakpoint-md: 48rem;
   --breakpoint-lg: 64rem;
   --breakpoint-xl: 80rem;
-}
-
-@media (max-width: 64rem) {
-  :root {
-    --type-heading: clamp(3.5rem, 8vw, 6.5rem);
-    --type-project: clamp(1.7rem, 3.5vw, 2.8rem);
-  }
-}
-
-@media (max-width: 48rem) {
-  :root {
-    --type-heading: clamp(3rem, 11vw, 5rem);
-    --type-action: clamp(3rem, 12vw, 4.5rem);
-    --type-project: clamp(1.75rem, 6vw, 2.75rem);
-    --type-tagline: clamp(2.7rem, 11vw, 4rem);
-  }
-}
-
-@media (max-width: 40rem) {
-  :root {
-    --type-navigation: clamp(2.3rem, 10vw, 4rem);
-  }
 }

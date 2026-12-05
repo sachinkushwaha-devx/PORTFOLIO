@@ -114,14 +114,14 @@
   align-self: center;
   color: var(--text-secondary);
   font-size: var(--type-meta);
-  letter-spacing: 0.06em;
+  letter-spacing: var(--ls-body);
 }
 
 .site-menu__title {
   font-size: var(--type-navigation);
   font-weight: 500;
-  line-height: 0.9;
-  letter-spacing: -0.075em;
+  line-height: var(--lh-heading);
+  letter-spacing: var(--ls-heading);
 }
 
 .site-menu__arrow {
@@ -134,7 +134,7 @@
   margin: 0 auto;
   color: var(--text-secondary);
   font-size: var(--type-meta);
-  letter-spacing: 0.08em;
+  letter-spacing: var(--ls-uppercase);
 }
 
 @media (max-width: 40rem) {

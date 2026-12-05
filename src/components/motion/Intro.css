@@ -26,7 +26,7 @@
 .intro__subtitle,
 .intro__meter {
   font-size: var(--type-meta);
-  letter-spacing: 0.08em;
+  letter-spacing: var(--ls-uppercase);
 }
 
 .intro__label {
@@ -98,8 +98,8 @@
   margin: 0;
   font-size: clamp(1.75rem, 10cqi, 9rem);
   font-weight: 600;
-  line-height: 0.9;
-  letter-spacing: -0.075em;
+  line-height: var(--lh-heading);
+  letter-spacing: var(--ls-heading);
 }
 
 .intro__word {

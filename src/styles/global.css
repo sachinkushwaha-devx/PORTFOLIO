@@ -16,7 +16,7 @@ body {
   background: var(--bg-primary);
   color: var(--text-primary);
   font-size: var(--type-body);
-  line-height: 1.5;
+  line-height: var(--lh-body);
 }
 
 #root {
