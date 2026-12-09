@@ -145,7 +145,7 @@
 }
 
 .contact__cta:focus-visible .contact__cta-arrow svg {
-  transform: translate(2px, -2px) rotate(8deg);
+  transform: translateX(4px);
 }
 
 .contact__cta:focus-visible .contact__cta-arrow {
@@ -378,7 +378,7 @@
 
 .contact__social-arrow {
   color: var(--accent);
-  translate: -2px 2px;
+  translate: -2px 0;
   transition:
     translate var(--duration-base) var(--ease-standard),
     rotate var(--duration-base) var(--ease-standard);
@@ -394,8 +394,7 @@
 }
 
 .contact__social-link:focus-visible .contact__social-arrow {
-  translate: 2px -2px;
-  rotate: 8deg;
+  translate: 2px 0;
 }
 
 .contact__social-link:focus-visible > span {
@@ -419,7 +418,7 @@
   }
 
   .contact__cta:hover .contact__cta-arrow svg {
-    transform: translate(2px, -2px) rotate(8deg);
+    transform: translateX(4px);
   }
 
   .contact__social-link:hover {
@@ -427,8 +426,7 @@
   }
 
   .contact__social-link:hover .contact__social-arrow {
-    translate: 2px -2px;
-    rotate: 8deg;
+    translate: 2px 0;
   }
 
   .contact__social-link:hover > span {

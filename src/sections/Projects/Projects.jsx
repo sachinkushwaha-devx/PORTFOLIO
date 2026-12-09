@@ -41,8 +41,8 @@ function ProjectRow({
       })
       gsap.to(arrow, {
         x: active ? 4 : 0,
-        y: active ? -4 : 0,
-        rotation: active ? 12 : 0,
+        y: 0,
+        rotation: 0,
         duration: 0.3,
         ease: 'power3.out',
         overwrite: 'auto',

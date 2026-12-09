@@ -63,12 +63,6 @@
   color: var(--accent);
 }
 
-.site-footer__supporting {
-  margin: 1.25rem 0 0;
-  color: var(--text-secondary);
-  font-size: var(--type-body);
-}
-
 .site-footer__signature-rule {
   position: absolute;
   right: 0;
@@ -166,8 +160,7 @@
 
 .site-footer__nav-link:focus-visible .site-footer__nav-arrow,
 .site-footer__social-link:focus-visible .site-footer__social-arrow {
-  translate: 2px -2px;
-  rotate: 8deg;
+  translate: 2px 0;
 }
 
 .site-footer__social-link > span,
@@ -209,7 +202,7 @@
 }
 
 .site-footer__top-button:focus-visible .site-footer__top-arrow {
-  translate: 0px -3px;
+  translate: 3px 0;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -230,8 +223,7 @@
 
   .site-footer__nav-link:hover .site-footer__nav-arrow,
   .site-footer__social-link:hover .site-footer__social-arrow {
-    translate: 2px -2px;
-    rotate: 8deg;
+    translate: 2px 0;
   }
 
   .site-footer__social-link:hover .site-footer__social-icon {
@@ -240,7 +232,7 @@
   }
 
   .site-footer__top-button:hover .site-footer__top-arrow {
-    translate: 0px -3px;
+    translate: 3px 0;
   }
 }
 

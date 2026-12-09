@@ -360,7 +360,7 @@
 }
 
 .project-detail__demo:focus-visible svg {
-  transform: translate(2px, -2px) rotate(8deg);
+  transform: translateX(4px);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -386,7 +386,7 @@
   }
 
   .project-detail__demo:hover svg {
-    transform: translate(2px, -2px) rotate(8deg);
+    transform: translateX(4px);
   }
 
   .project-row__trigger:hover .project-row__title {

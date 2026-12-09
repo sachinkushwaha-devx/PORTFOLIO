@@ -257,15 +257,7 @@ function Contact() {
           duration: 0.34,
           ease: 'power3.out',
         })
-        const moveY = gsap.quickTo(inner, 'y', {
-          duration: 0.34,
-          ease: 'power3.out',
-        })
         const arrowX = gsap.quickTo(arrow, 'x', {
-          duration: 0.28,
-          ease: 'power3.out',
-        })
-        const arrowY = gsap.quickTo(arrow, 'y', {
           duration: 0.28,
           ease: 'power3.out',
         })
@@ -273,17 +265,13 @@ function Contact() {
         const handlePointerMove = (event) => {
           const bounds = cta.getBoundingClientRect()
           moveX((event.clientX - bounds.left - bounds.width / 2) * 0.025)
-          moveY((event.clientY - bounds.top - bounds.height / 2) * 0.045)
         }
         const handlePointerEnter = () => {
           arrowX(6)
-          arrowY(-6)
         }
         const handlePointerLeave = () => {
           moveX(0)
-          moveY(0)
           arrowX(0)
-          arrowY(0)
         }
 
         cta.addEventListener('pointermove', handlePointerMove)
@@ -295,10 +283,8 @@ function Contact() {
           cta.removeEventListener('pointerenter', handlePointerEnter)
           cta.removeEventListener('pointerleave', handlePointerLeave)
           moveX.tween?.kill()
-          moveY.tween?.kill()
           arrowX.tween?.kill()
-          arrowY.tween?.kill()
-          gsap.set([inner, arrow], { x: 0, y: 0 })
+          gsap.set([inner, arrow], { x: 0 })
         }
       },
       section,
